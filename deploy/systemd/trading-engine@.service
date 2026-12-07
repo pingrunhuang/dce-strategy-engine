@@ -1,0 +1,21 @@
+[Unit]
+Description=Multi-market trading engine instance %i
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@RUN_USER@
+WorkingDirectory=/
+EnvironmentFile=@TRADING_ENGINE_ENV_DIR@/%i.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash -lc 'cd "$PROJECT_ROOT" || exit 1; set -a; [ ! -f .env ] || . ./.env; set +a; exec ./.venv/bin/python ./run_engine.py --config ./config.ini'
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:114] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2612 field=td.gateway is required
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:114] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=CTP value=['ag2612'] must be a route object with md and td fields
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:114] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=<unknown> json_error=Expecting value position=0
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:114] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2613 field=td gateway=RH_CN native_symbol=sil21612 conflicts_with_symbol=ag2612
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:609] - INFO - [BaseStrategy] before on_trade key=RH_CN|order-1|trade-1 apply_count=1 symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2 long=0 short=0 net=0 long_yd=0 short_yd=0
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] after on_trade key=RH_CN|order-1|trade-1 apply_count=1 symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2 long=2 short=0 net=2 long_yd=0 short_yd=0 delta_long=2 delta_short=0 delta_net=2
+2026-08-26 22:37:44 - SilverStrategy - [base_strategy.py:584] - DEBUG - [BaseStrategy] committed trade cursor strategy=SilverStrategy event_id=rh:event-1 symbol=ag2612 trade_cursor=0

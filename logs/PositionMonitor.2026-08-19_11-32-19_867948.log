@@ -1,0 +1,260 @@
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:74] - INFO - [PositionMonitor] Initialized gateways=['IB_PROXY', 'CTP'], interval_seconds=60.0, response_timeout_seconds=0.01
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:IB_PROXY 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:CTP 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:281] - INFO - [PositionMonitor] Position snapshot updated: sample_id=20260628-143000
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:74] - INFO - [PositionMonitor] Initialized gateways=['IB_PROXY', 'CTP'], interval_seconds=60.0, response_timeout_seconds=0.01
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:IB_PROXY 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:CTP 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:281] - INFO - [PositionMonitor] Position snapshot updated: sample_id=20260628-143000
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:IB_PROXY 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:CTP 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:319] - WARNING - [PositionMonitor] Position snapshot not updated because CTP did not finish.
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:74] - INFO - [PositionMonitor] Initialized gateways=['IB_PROXY', 'CTP'], interval_seconds=60.0, response_timeout_seconds=0.01
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:IB_PROXY 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:123] - DEBUG - [PositionMonitor] Replaced duplicate position row gateway=IB_PROXY account_id=DU1 symbol=GC2608 direction=BUY previous_volume=2 volume=2
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:123] - DEBUG - [PositionMonitor] Replaced duplicate position row gateway=IB_PROXY account_id=DU2 symbol=GC2608 direction=BUY previous_volume=3 volume=3
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:CTP 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:123] - DEBUG - [PositionMonitor] Replaced duplicate position row gateway=CTP account_id=CTP1 symbol=au2608 direction=SELL previous_volume=4 volume=4
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:281] - INFO - [PositionMonitor] Position snapshot updated: sample_id=20260628-143000
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:74] - INFO - [PositionMonitor] Initialized gateways=['IB_PROXY', 'CTP'], interval_seconds=60.0, response_timeout_seconds=0.01
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:IB_PROXY 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [base_strategy.py:790] - INFO - [BaseStrategy]：:CTP 开始查询持仓...
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:173] - ERROR - [PositionMonitor] Position query failed gateway=CTP: position service unavailable
+Traceback (most recent call last):
+
+  File "/Users/frank/code/multi-market-trading-engine/.venv/bin/pytest", line 10, in <module>
+    sys.exit(console_main())
+    │   │    └ <function console_main at 0x106da7690>
+    │   └ <built-in function exit>
+    └ <module 'sys' (built-in)>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 223, in console_main
+    code = main()
+           └ <function main at 0x106da7530>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 199, in main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+         │                │      │    │                          └ <_pytest.config.Config object at 0x1071a41a0>
+         │                │      │    └ <HookCaller 'pytest_cmdline_main'>
+         │                │      └ <_pytest.config.compat.PathAwareHookProxy object at 0x1071a4d70>
+         │                └ <_pytest.config.Config object at 0x1071a41a0>
+         └ <enum 'ExitCode'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           │    │         │    │     │    │                  │       └ True
+           │    │         │    │     │    │                  └ {'config': <_pytest.config.Config object at 0x1071a41a0>}
+           │    │         │    │     │    └ <member '_hookimpls' of 'HookCaller' objects>
+           │    │         │    │     └ <HookCaller 'pytest_cmdline_main'>
+           │    │         │    └ <member 'name' of 'HookCaller' objects>
+           │    │         └ <HookCaller 'pytest_cmdline_main'>
+           │    └ <member '_hookexec' of 'HookCaller' objects>
+           └ <HookCaller 'pytest_cmdline_main'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           │    │               │          │        │       └ True
+           │    │               │          │        └ {'config': <_pytest.config.Config object at 0x1071a41a0>}
+           │    │               │          └ [<HookImpl plugin_name='main', plugin=<module '_pytest.main' from '/Users/frank/code/multi-market-trading-engine/.venv/lib/py...
+           │    │               └ 'pytest_cmdline_main'
+           │    └ <function _multicall at 0x1069bfed0>
+           └ <_pytest.config.PytestPluginManager object at 0x107002660>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          │         │         └ [<_pytest.config.Config object at 0x1071a41a0>]
+          │         └ <member 'function' of 'HookImpl' objects>
+          └ <HookImpl plugin_name='main', plugin=<module '_pytest.main' from '/Users/frank/code/multi-market-trading-engine/.venv/lib/pyt...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/main.py", line 365, in pytest_cmdline_main
+    return wrap_session(config, _main)
+           │            │       └ <function _main at 0x106ec8040>
+           │            └ <_pytest.config.Config object at 0x1071a41a0>
+           └ <function wrap_session at 0x106eb7cc0>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/main.py", line 318, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+    │       │            │    │       └ <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>
+    │       │            │    └ <_pytest.config.Config object at 0x1071a41a0>
+    │       │            └ <function _main at 0x106ec8040>
+    │       └ <ExitCode.OK: 0>
+    └ <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in _main
+    config.hook.pytest_runtestloop(session=session)
+    │      │    │                          └ <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>
+    │      │    └ <HookCaller 'pytest_runtestloop'>
+    │      └ <_pytest.config.compat.PathAwareHookProxy object at 0x1071a4d70>
+    └ <_pytest.config.Config object at 0x1071a41a0>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           │    │         │    │     │    │                  │       └ True
+           │    │         │    │     │    │                  └ {'session': <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>}
+           │    │         │    │     │    └ <member '_hookimpls' of 'HookCaller' objects>
+           │    │         │    │     └ <HookCaller 'pytest_runtestloop'>
+           │    │         │    └ <member 'name' of 'HookCaller' objects>
+           │    │         └ <HookCaller 'pytest_runtestloop'>
+           │    └ <member '_hookexec' of 'HookCaller' objects>
+           └ <HookCaller 'pytest_runtestloop'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           │    │               │          │        │       └ True
+           │    │               │          │        └ {'session': <Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>}
+           │    │               │          └ [<HookImpl plugin_name='main', plugin=<module '_pytest.main' from '/Users/frank/code/multi-market-trading-engine/.venv/lib/py...
+           │    │               └ 'pytest_runtestloop'
+           │    └ <function _multicall at 0x1069bfed0>
+           └ <_pytest.config.PytestPluginManager object at 0x107002660>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          │         │         └ [<Session  exitstatus=<ExitCode.OK: 0> testsfailed=0 testscollected=39>]
+          │         └ <member 'function' of 'HookImpl' objects>
+          └ <HookImpl plugin_name='main', plugin=<module '_pytest.main' from '/Users/frank/code/multi-market-trading-engine/.venv/lib/pyt...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/main.py", line 396, in pytest_runtestloop
+    item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+    │    │                                        │              └ <Function test_query_completion_notifies_strategies_separately_from_push_sync>
+    │    │                                        └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+    │    └ <member 'config' of 'Node' objects>
+    └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           │    │         │    │     │    │                  │       └ True
+           │    │         │    │     │    │                  └ {'item': <Function test_position_monitor_records_query_exception_as_failed_gateway>, 'nextitem': <Function test_query_complet...
+           │    │         │    │     │    └ <member '_hookimpls' of 'HookCaller' objects>
+           │    │         │    │     └ <HookCaller 'pytest_runtest_protocol'>
+           │    │         │    └ <member 'name' of 'HookCaller' objects>
+           │    │         └ <HookCaller 'pytest_runtest_protocol'>
+           │    └ <member '_hookexec' of 'HookCaller' objects>
+           └ <HookCaller 'pytest_runtest_protocol'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           │    │               │          │        │       └ True
+           │    │               │          │        └ {'item': <Function test_position_monitor_records_query_exception_as_failed_gateway>, 'nextitem': <Function test_query_complet...
+           │    │               │          └ [<HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/Users/frank/code/multi-market-trading-engine/.venv/li...
+           │    │               └ 'pytest_runtest_protocol'
+           │    └ <function _multicall at 0x1069bfed0>
+           └ <_pytest.config.PytestPluginManager object at 0x107002660>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          │         │         └ [<Function test_position_monitor_records_query_exception_as_failed_gateway>, <Function test_query_completion_notifies_strateg...
+          │         └ <member 'function' of 'HookImpl' objects>
+          └ <HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/Users/frank/code/multi-market-trading-engine/.venv/lib...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 118, in pytest_runtest_protocol
+    runtestprotocol(item, nextitem=nextitem)
+    │               │              └ <Function test_query_completion_notifies_strategies_separately_from_push_sync>
+    │               └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+    └ <function runtestprotocol at 0x106eb5dd0>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 137, in runtestprotocol
+    reports.append(call_and_report(item, "call", log))
+    │       │      │               │             └ True
+    │       │      │               └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+    │       │      └ <function call_and_report at 0x106eb6770>
+    │       └ <method 'append' of 'list' objects>
+    └ [<TestReport 'tests/test_position_monitor.py::test_position_monitor_records_query_exception_as_failed_gateway' when='setup' o...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 244, in call_and_report
+    call = CallInfo.from_call(
+           │        └ <classmethod(<function CallInfo.from_call at 0x106eb6f00>)>
+           └ <class '_pytest.runner.CallInfo'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 353, in from_call
+    result: TResult | None = func()
+            │                └ <function call_and_report.<locals>.<lambda> at 0x10b91f480>
+            └ +TResult
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 245, in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            │                 │       └ {}
+            │                 └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+            └ <HookCaller 'pytest_runtest_call'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           │    │         │    │     │    │                  │       └ False
+           │    │         │    │     │    │                  └ {'item': <Function test_position_monitor_records_query_exception_as_failed_gateway>}
+           │    │         │    │     │    └ <member '_hookimpls' of 'HookCaller' objects>
+           │    │         │    │     └ <HookCaller 'pytest_runtest_call'>
+           │    │         │    └ <member 'name' of 'HookCaller' objects>
+           │    │         └ <HookCaller 'pytest_runtest_call'>
+           │    └ <member '_hookexec' of 'HookCaller' objects>
+           └ <HookCaller 'pytest_runtest_call'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           │    │               │          │        │       └ False
+           │    │               │          │        └ {'item': <Function test_position_monitor_records_query_exception_as_failed_gateway>}
+           │    │               │          └ [<HookImpl plugin_name='threadexception', plugin=<module '_pytest.threadexception' from '/Users/frank/code/multi-market-tradi...
+           │    │               └ 'pytest_runtest_call'
+           │    └ <function _multicall at 0x1069bfed0>
+           └ <_pytest.config.PytestPluginManager object at 0x107002660>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          │         │         └ [<Function test_position_monitor_records_query_exception_as_failed_gateway>]
+          │         └ <member 'function' of 'HookImpl' objects>
+          └ <HookImpl plugin_name='runner', plugin=<module '_pytest.runner' from '/Users/frank/code/multi-market-trading-engine/.venv/lib...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 179, in pytest_runtest_call
+    item.runtest()
+    │    └ <function Function.runtest at 0x107019590>
+    └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/python.py", line 1720, in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+    │    │                                   └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+    │    └ <property object at 0x106e462a0>
+    └ <Function test_position_monitor_records_query_exception_as_failed_gateway>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           │    │         │    │     │    │                  │       └ True
+           │    │         │    │     │    │                  └ {'pyfuncitem': <Function test_position_monitor_records_query_exception_as_failed_gateway>}
+           │    │         │    │     │    └ <member '_hookimpls' of 'HookCaller' objects>
+           │    │         │    │     └ <HookCaller 'pytest_pyfunc_call'>
+           │    │         │    └ <member 'name' of 'HookCaller' objects>
+           │    │         └ <HookCaller 'pytest_pyfunc_call'>
+           │    └ <member '_hookexec' of 'HookCaller' objects>
+           └ <HookCaller 'pytest_pyfunc_call'>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           │    │               │          │        │       └ True
+           │    │               │          │        └ {'pyfuncitem': <Function test_position_monitor_records_query_exception_as_failed_gateway>}
+           │    │               │          └ [<HookImpl plugin_name='python', plugin=<module '_pytest.python' from '/Users/frank/code/multi-market-trading-engine/.venv/li...
+           │    │               └ 'pytest_pyfunc_call'
+           │    └ <function _multicall at 0x1069bfed0>
+           └ <_pytest.config.PytestPluginManager object at 0x107002660>
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          │         │         └ [<Function test_position_monitor_records_query_exception_as_failed_gateway>]
+          │         └ <member 'function' of 'HookImpl' objects>
+          └ <HookImpl plugin_name='python', plugin=<module '_pytest.python' from '/Users/frank/code/multi-market-trading-engine/.venv/lib...
+  File "/Users/frank/code/multi-market-trading-engine/.venv/lib/python3.14/site-packages/_pytest/python.py", line 166, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+             │              └ {'tmp_path': PosixPath('/private/var/folders/lq/hyb5j0v16rv51yltf2vyhzw80000gn/T/pytest-of-frank/pytest-9/test_position_monit...
+             └ <function test_position_monitor_records_query_exception_as_failed_gateway at 0x10a65a6c0>
+
+  File "/Users/frank/code/multi-market-trading-engine/tests/test_position_monitor.py", line 246, in test_position_monitor_records_query_exception_as_failed_gateway
+    assert monitor._sample() is False
+           │       └ <function PositionMonitor._sample at 0x10a659640>
+           └ <src.strategies.impl.PositionMonitor.PositionMonitor object at 0x1075f34d0>
+
+> File "/Users/frank/code/multi-market-trading-engine/src/strategies/impl/PositionMonitor.py", line 170, in _sample
+    self.query_position("", gateway, query_id=sample_id)
+    │    │                  │                 └ '20260628-143000'
+    │    │                  └ 'CTP'
+    │    └ <function BaseStrategy.query_position at 0x10a658460>
+    └ <src.strategies.impl.PositionMonitor.PositionMonitor object at 0x1075f34d0>
+
+  File "/Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py", line 791, in query_position
+    self.engine.query_position(symbol, gateway, query_id=query_id)
+    │    │                     │       │                 └ '20260628-143000'
+    │    │                     │       └ 'CTP'
+    │    │                     └ ''
+    │    └ <MagicMock id='4488894448'>
+    └ <src.strategies.impl.PositionMonitor.PositionMonitor object at 0x1075f34d0>
+
+  File "/Users/frank/.local/share/uv/python/cpython-3.14.5-macos-aarch64-none/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           │    │           │       └ {'query_id': '20260628-143000'}
+           │    │           └ ('', 'CTP')
+           │    └ <function CallableMixin._mock_call at 0x1077277f0>
+           └ <MagicMock name='mock.query_position' id='4488892432'>
+  File "/Users/frank/.local/share/uv/python/cpython-3.14.5-macos-aarch64-none/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           │    │                   │       └ {'query_id': '20260628-143000'}
+           │    │                   └ ('', 'CTP')
+           │    └ <function CallableMixin._execute_mock_call at 0x107727950>
+           └ <MagicMock name='mock.query_position' id='4488892432'>
+  File "/Users/frank/.local/share/uv/python/cpython-3.14.5-macos-aarch64-none/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             │       │       └ {'query_id': '20260628-143000'}
+             │       └ ('', 'CTP')
+             └ <function test_position_monitor_records_query_exception_as_failed_gateway.<locals>.query_position at 0x10b91f320>
+
+  File "/Users/frank/code/multi-market-trading-engine/tests/test_position_monitor.py", line 241, in query_position
+    raise RuntimeError("position service unavailable")
+
+RuntimeError: position service unavailable
+2026-08-19 11:32:20 - PositionMonitor - [PositionMonitor.py:319] - WARNING - [PositionMonitor] Position snapshot not updated because CTP did not finish.

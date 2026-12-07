@@ -1,0 +1,35 @@
+2026-08-27 09:39:07 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=NickelStrategy symbol=NI3M-LME price=15000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=ATP
+2026-08-27 09:39:07 - trading_engine - [engine.py:533] - INFO - [Engine] send_order accepted strategy_id=NickelStrategy gateway=ATP symbol=NI3M-LME gateway_symbol=NI3M-LME client_order_id=order-1
+2026-08-27 09:39:07 - trading_engine - [engine.py:64] - ERROR - [Engine] FATAL gateway reconnect exhausted: gateway=MOCK_GW reason=reconnect exhausted
+2026-08-27 09:39:07 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-08-27 09:39:07 - trading_engine - [strategy_manager.py:32] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-08-27 09:39:07 - trading_engine - [engine.py:123] - INFO - 事件循环已启动
+2026-08-27 09:39:07 - trading_engine - [engine.py:137] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-08-27 09:39:08 - trading_engine - [engine.py:392] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-08-27 09:39:08 - trading_engine - [engine.py:402] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-08-27 09:39:08 - trading_engine - [engine.py:189] - INFO - [Engine] 所有活跃接口资金同步完成，开始加载仓位、恢复成交和未完成订单
+2026-08-27 09:39:08 - trading_engine - [engine.py:261] - INFO - [Engine] reset trade cursor baseline from authoritative positions.json strategy=MockStrategy gateway=MOCK_GW previous_cursor=None cursor=1
+2026-08-27 09:39:08 - trading_engine - [engine.py:284] - INFO - [Engine] recovery completed strategy=MockStrategy gateway=MOCK_GW trades=0 pending_orders=0 cursor=1
+2026-08-27 09:39:08 - trading_engine - [engine.py:227] - INFO - [Engine] 所有策略已完成初始化并启动
+2026-08-27 09:39:09 - trading_engine - [engine.py:303] - INFO - 正在停止交易引擎...
+2026-08-27 09:39:10 - trading_engine - [engine.py:318] - INFO - 引擎已停止
+2026-08-27 09:39:10 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-08-27 09:39:10 - trading_engine - [strategy_manager.py:32] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-08-27 09:39:10 - trading_engine - [engine.py:123] - INFO - 事件循环已启动
+2026-08-27 09:39:10 - trading_engine - [engine.py:137] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-08-27 09:39:11 - trading_engine - [engine.py:392] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-08-27 09:39:11 - trading_engine - [engine.py:402] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-08-27 09:39:11 - trading_engine - [engine.py:189] - INFO - [Engine] 所有活跃接口资金同步完成，开始加载仓位、恢复成交和未完成订单
+2026-08-27 09:39:11 - trading_engine - [engine.py:215] - ERROR - [Engine] 策略仓位文件缺失，已生成模板并中止启动: output/MockStrategy/positions.json
+2026-08-27 09:39:11 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100.3 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-27 09:39:11 - trading_engine - [engine.py:533] - INFO - [Engine] send_order accepted strategy_id= gateway=MOCK_GW symbol=test_sym gateway_symbol=test_sym client_order_id=order-1
+2026-08-27 09:39:11 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-27 09:39:11 - trading_engine - [engine.py:519] - ERROR - [Engine] send_order 错误: gateway 未连接，拒绝发单: symbol=test_sym, gateway_name=MOCK_GW
+2026-08-27 09:39:11 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100.5 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-27 09:39:11 - trading_engine - [engine.py:486] - ERROR - [Engine] send_order 错误: price 不是 tick_size 的整数倍: symbol=test_sym, price=100.5, tick_size=10, volume=1, direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-08-27 09:39:11 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-08-27 09:39:11 - trading_engine - [engine.py:123] - INFO - 事件循环已启动
+2026-08-27 09:39:11 - trading_engine - [engine.py:137] - INFO - [Engine] 正在发起接口 RH_CN 的初始资金同步查询...
+2026-08-27 09:39:11 - trading_engine - [engine.py:303] - INFO - 正在停止交易引擎...
+2026-08-27 09:39:12 - trading_engine - [engine.py:318] - INFO - 引擎已停止
+2026-08-27 09:39:12 - trading_engine - [engine.py:180] - ERROR - [Engine] strategy TD gateway capability mismatch: strategy=MdOnlyMismatch gateway=CTP symbols=['ag2612'] td_enabled=false

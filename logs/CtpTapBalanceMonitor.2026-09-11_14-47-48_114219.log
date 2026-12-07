@@ -1,0 +1,2 @@
+2026-09-11 14:47:48 - CtpTapBalanceMonitor - [BalanceMonitor.py:82] - INFO - [CtpTapBalanceMonitor] Initialized gateways=['CTP', 'TAP'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-09-11 14:47:48 - CtpTapBalanceMonitor - [BalanceMonitor.py:258] - INFO - [CtpTapBalanceMonitor] Balance snapshot updated: sample_id=20260629-143000

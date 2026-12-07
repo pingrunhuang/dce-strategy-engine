@@ -1,0 +1,2 @@
+2026-08-18 12:21:45 - DemoStrategy - [demo_strategy.py:7] - INFO - 策略初始化完成，当前配置: {'symbols': '{"ATP": [["GC2609", 0.1], ["GC2610", 0.1]]}', 'symbol_r1': 'GC2609', 'symbol_r2': 'GC2610'}
+2026-08-18 12:21:45 - DemoStrategy - [demo_strategy.py:57] - INFO - 状态已初始化 -> 累计Tick: 0, 累计成交量: 0

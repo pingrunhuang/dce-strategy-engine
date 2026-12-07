@@ -1,0 +1,2 @@
+2026-08-14 23:58:24 - trading_engine - [strategy_manager.py:104] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|1|1 count=1 active_strategies=['AuStrategy'] symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-14 23:58:25 - trading_engine - [engine.py:307] - INFO - [Engine] send_order 原始参数: symbol=NI3M-LME, price=15000, volume=1 (type: int), direction=Direction.BUY, offset=Offset.OPEN, gateway_name=ATP

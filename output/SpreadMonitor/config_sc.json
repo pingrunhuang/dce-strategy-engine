@@ -1,0 +1,28 @@
+{
+  "pairs": [
+    {
+      "name": "SC-COIL",
+      "symbols": {
+        "leg1": {
+          "symbol": "sc2609",
+          "gateway": "CTP",
+          "label": "SC"
+        },
+        "leg2": {
+          "symbol": "FUT:COIL:202609:IPE:1000:COIL",
+          "gateway": "IB_PROXY",
+          "label": "COIL"
+        },
+        "fx": {
+          "symbol": "CASH.USD.CNH.IDEALPRO",
+          "gateway": "IB_PROXY",
+          "label": "FX"
+        }
+      },
+      "ratio": 1
+    }
+  ],
+  "interval_ms": 60000,
+  "max_points": 1000,
+  "stale_threshold_ms": 120000
+}

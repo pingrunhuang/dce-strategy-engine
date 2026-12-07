@@ -1,0 +1,2 @@
+2026-08-27 09:44:07 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=NickelStrategy symbol=NI3M-LME price=15000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=ATP
+2026-08-27 09:44:07 - trading_engine - [engine.py:533] - INFO - [Engine] send_order accepted strategy_id=NickelStrategy gateway=ATP symbol=NI3M-LME gateway_symbol=NI3M-LME client_order_id=order-1

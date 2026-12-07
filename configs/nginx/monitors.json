@@ -1,0 +1,105 @@
+# WebSocket 升级辅助变量。                                                                                                                                    
+# 有 Upgrade 头时 Connection 设为 upgrade，否则设为 close。                                                                                                   
+# 这个 map 必须放在 http 上下文；Ubuntu 的 sites-enabled 文件                                                                                                 
+# 通常是被 nginx.conf 的 http { include ... } 引入的，所以可以直接写在这里。  
+
+map $http_upgrade $connection_upgrade {                                                                                                                       
+    default upgrade;                                                                                                                                          
+    ''      close;                                                                                                                                            
+}                                                                                                                                                             
+                                                                                                                                                                
+# ---------------- Client A ----------------                                                                                                                  
+server {                                                                                                                                                      
+    listen 80;                                                                                                                                                
+    listen [::]:80;                                                                                                                                           
+    server_name a.client.shenkong.ltd;                                                                                                                         
+                                                                                                                                                                
+    # HTTP 一律跳 HTTPS，避免明文登录和 cookie                                                                                                                
+    return 301 https://$host$request_uri;                                                                                                                     
+}                                                                                                                                                             
+                                                                                                                                                                
+server {                                                                                                                                                      
+    listen 443 ssl http2;                                                                                                                                     
+    listen [::]:443 ssl http2;                                                                                                                                
+    server_name a.client.shenkong.ltd;                                                                                                                         
+                                                                                                                                                                
+    ssl_certificate     /etc/letsencrypt/live/a.client.shenkong.ltd/fullchain.pem;                                                                             
+    ssl_certificate_key /etc/letsencrypt/live/a.client.shenkong.ltd/privkey.pem;                                                                               
+    include /etc/letsencrypt/options-ssl-nginx.conf;                                                                                                          
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;                                                                                                            
+                                                                                                                                                                
+    # 安全相关响应头（按需调整）                                                                                                                              
+    add_header X-Frame-Options SAMEORIGIN always;                                                                                                             
+    add_header X-Content-Type-Options nosniff always;                                                                                                         
+    add_header Referrer-Policy strict-origin-when-cross-origin always;                                                                                        
+                                                                                                                                                                
+    client_max_body_size 10m;                                                                                                                                 
+                                                                                                                                                                
+    location / {                                                                                                                                              
+        # 只反代到该客户自己的 frontend 容器。                                                                                                                
+        # frontend 容器内的 nginx 会继续把 /api/ 和 /ws/ 转到同 compose 网络里的 backend。                                                                    
+        proxy_pass http://127.0.0.1:18080;                                                                                                                    
+                                                                                                                                                                
+        proxy_http_version 1.1;                                                                                                                               
+                                                                                                                                                                
+        # 透传真实客户端信息，方便 backend 日志和后续鉴权扩展                                                                                                 
+        proxy_set_header Host $host;                                                                                                                          
+        proxy_set_header X-Real-IP $remote_addr;                                                                                                              
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;                                                                                          
+        proxy_set_header X-Forwarded-Proto $scheme;                                                                                                           
+                                                                                                                                                                
+        # WebSocket：前端会连 /ws/logs                                                                                                                        
+        proxy_set_header Upgrade $http_upgrade;                                                                                                               
+        proxy_set_header Connection $connection_upgrade;                                                                                                      
+                                                                                                                                                                
+        # 日志流是长连接，超时要放宽                                                                                                                          
+        proxy_read_timeout 3600s;                                                                                                                             
+        proxy_send_timeout 3600s;                                                                                                                             
+                                                                                                                                                                
+        # 避免缓冲把实时日志卡住                                                                                                                              
+        proxy_buffering off;                                                                                                                                  
+    }                                                                                                                                                         
+}                                                                                                                                                             
+                                                                                                                                                                
+# ---------------- Client B ----------------                                                                                                                  
+server {                                                                                                                                                      
+    listen 80;                                                                                                                                                
+    listen [::]:80;                                                                                                                                           
+    server_name b.client.shenkong.ltd;                                                                                                                         
+    return 301 https://$host$request_uri;                                                                                                                     
+}                                                                                                                                                             
+                                                                                                                                                                
+server {                                                                                                                                                      
+    listen 443 ssl http2;                                                                                                                                     
+    listen [::]:443 ssl http2;                                                                                                                                
+    server_name b.client.shenkong.ltd;                                                                                                                         
+                                                                                                                                                                
+    ssl_certificate     /etc/letsencrypt/live/b.client.shenkong.ltd/fullchain.pem;                                                                             
+    ssl_certificate_key /etc/letsencrypt/live/b.client.shenkong.ltd/privkey.pem;                                                                               
+    include /etc/letsencrypt/options-ssl-nginx.conf;                                                                                                          
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;                                                                                                            
+                                                                                                                                                                
+    add_header X-Frame-Options SAMEORIGIN always;                                                                                                             
+    add_header X-Content-Type-Options nosniff always;                                                                                                         
+    add_header Referrer-Policy strict-origin-when-cross-origin always;                                                                                        
+                                                                                                                                                                
+    client_max_body_size 10m;                                                                                                                                 
+                                                                                                                                                                
+    location / {                                                                                                                                              
+        proxy_pass http://127.0.0.1:18081;                                                                                                                    
+                                                                                                                                                                
+        proxy_http_version 1.1;                                                                                                                               
+                                                                                                                                                                
+        proxy_set_header Host $host;                                                                                                                          
+        proxy_set_header X-Real-IP $remote_addr;                                                                                                              
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;                                                                                          
+        proxy_set_header X-Forwarded-Proto $scheme;                                                                                                           
+                                                                                                                                                                
+        proxy_set_header Upgrade $http_upgrade;                                                                                                               
+        proxy_set_header Connection $connection_upgrade;                                                                                                      
+                                                                                                                                                                
+        proxy_read_timeout 3600s;                                                                                                                             
+        proxy_send_timeout 3600s;                                                                                                                             
+        proxy_buffering off;                                                                                                                                  
+    }                                                                                                                                                         
+}

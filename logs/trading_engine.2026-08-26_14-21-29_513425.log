@@ -1,0 +1,5 @@
+2026-08-26 14:21:29 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=SilverStrategy symbol=ag2612 price=8000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=RH_CN
+2026-08-26 14:21:29 - trading_engine - [engine.py:480] - INFO - [Engine] send_order accepted strategy_id=SilverStrategy gateway=RH_CN symbol=ag2612 gateway_symbol=sil21612 client_order_id=order-1
+2026-08-26 14:21:29 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=RH_CN|order-1|trade-1 count=1 active_strategies=['SilverStrategy'] event_id=rh:event-1 strategy_id=SilverStrategy symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2
+2026-08-26 14:21:29 - trading_engine - [run_engine.py:121] - INFO - 加载策略配置: /private/var/folders/lq/hyb5j0v16rv51yltf2vyhzw80000gn/T/pytest-of-frank/pytest-11/test_startup_disabled_gateway_0/config.ini
+2026-08-26 14:21:29 - trading_engine - [run_engine.py:321] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2612 field=td.gateway gateway=RH_CN native_symbol=sil21612 is disabled by ENABLE_RH_CN

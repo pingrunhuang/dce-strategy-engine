@@ -1,0 +1,35 @@
+services:
+  # Optional in-compose nginx. Host nginx that proxies 127.0.0.1:BACKEND_PORT
+  # does not need this service. 
+  # if you want to start compose nginx:
+  # docker compose --profile frontend up --build
+  # Omit --profile frontend so it is not started.
+  frontend:
+    profiles:
+      - frontend
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    # uncomment this if you want publish compose nginx port
+    # ports:
+    #   - "80:80"
+    environment:
+      - BACKEND_HOST=backend
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"     
+    environment:
+      - MONITOR_AUTH_USER=${MONITOR_AUTH_USER:-admin}
+      - MONITOR_AUTH_PASSWORD=${MONITOR_AUTH_PASSWORD:?set MONITOR_AUTH_PASSWORD before starting the monitor UI}
+      - MONITOR_SESSION_SECRET=${MONITOR_SESSION_SECRET:?set MONITOR_SESSION_SECRET to at least 32 random characters}
+      - MONITOR_SESSION_MAX_AGE=${MONITOR_SESSION_MAX_AGE:-604800}
+      - MONITOR_PUBLIC_PATH=${MONITOR_PUBLIC_PATH:-}
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs

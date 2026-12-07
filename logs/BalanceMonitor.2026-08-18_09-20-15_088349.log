@@ -1,0 +1,11 @@
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:248] - INFO - [BalanceMonitor] Balance snapshot updated: sample_id=20260629-143000
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:248] - INFO - [BalanceMonitor] Balance snapshot updated: sample_id=20260629-143000
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:171] - ERROR - [BalanceMonitor] Account refresh timed out for: ['CTP']
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:286] - WARNING - [BalanceMonitor] Balance snapshot not updated because CTP did not finish.
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-08-18 09:20:15 - BalanceMonitor - [BalanceMonitor.py:72] - INFO - [BalanceMonitor] Initialized gateways=['CTP', 'IB_PROXY'], interval_seconds=3600.0, response_timeout_seconds=0.01

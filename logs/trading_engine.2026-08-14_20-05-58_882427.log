@@ -1,0 +1,1 @@
+2026-08-14 20:05:59 - trading_engine - [engine.py:307] - INFO - [Engine] send_order 原始参数: symbol=NI3M-LME, price=15000, volume=1 (type: int), direction=Direction.BUY, offset=Offset.OPEN, gateway_name=ATP

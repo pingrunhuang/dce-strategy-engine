@@ -1,0 +1,2 @@
+2026-07-31 15:28:38 - SpreadMonitor - [base_strategy.py:216] - ERROR - [BaseStrategy] 缺少仓位文件 output/SpreadMonitor/positions.json，已生成全 0 模板；请人工确认后重新启动 engine
+2026-07-31 15:28:39 - SpreadMonitor - [base_strategy.py:306] - INFO - [BaseStrategy] 仓位已保存到 output/SpreadMonitor/positions.json

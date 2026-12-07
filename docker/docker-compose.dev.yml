@@ -1,0 +1,65 @@
+services:
+  ctp:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    working_dir: /workspace
+    env_file:
+      - ../config/.env
+    volumes:
+      - ..:/workspace
+      - uv-cache:/root/.cache/uv
+    stdin_open: true
+    tty: true
+    command: bash -lc "tail -f /dev/null"
+
+  web_monitor:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    ports:
+      - "8000:8000"
+    # 直接运行，不再需要 uv sync，因为依赖已经在构建镜像时装好了
+    restart: always
+
+  ib-gateway:
+    image: ghcr.io/gnzsnz/ib-gateway:latest
+    container_name: ib-gateway
+    environment:
+      - TWS_USERID=${TWS_USERID}
+      - TWS_PASSWORD=${TWS_PASSWORD}
+      - TRADING_MODE=${TRADING_MODE:-paper}
+      - VNC_SERVER_PASSWORD=${VNC_SERVER_PASSWORD:-vncpassword}
+    ports:
+      - "${IB_PORT:-4002}:4004"
+      - "${VNC_PORT:-5900}:5900"
+    restart: always
+
+  ib-proxy:
+    build:
+      context: ../../ib-proxy
+      dockerfile: Dockerfile
+    container_name: ib-proxy
+    depends_on:
+      - ib-gateway
+    environment:
+      - IB_HOST=ib-gateway
+      - IB_API_PORT=4004
+      - IB_CLIENT_ID=${IB_CLIENT_ID:-99}
+      - ZMQ_PUB_PORT=${ZMQ_PUB_PORT:-5555}
+      - ZMQ_REP_PORT=${ZMQ_REP_PORT:-5556}
+      - IB_SYMBOLS=${IB_SYMBOLS:-AAPL,FX:USDCNH,CRYPTO:BTC}
+    ports:
+      - "${ZMQ_PUB_PORT:-5555}:5555"
+      - "${ZMQ_REP_PORT:-5556}:5556"
+    volumes:
+      - ../../ib-proxy/logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  uv-cache:

@@ -1,0 +1,3 @@
+2026-07-30 21:21:35 - DemoStrategy - [base_strategy.py:269] - INFO - [BaseStrategy] 已从 output/DemoStrategy/positions.json 加载人工维护仓位
+2026-07-30 21:21:35 - DemoStrategy - [demo_strategy.py:7] - INFO - 策略初始化完成，当前配置: {'symbols': '{"ATP": [["GC2609", 0.1], ["GC2610", 0.1]]}', 'symbol_r1': 'GC2609', 'symbol_r2': 'GC2610'}
+2026-07-30 21:21:35 - DemoStrategy - [demo_strategy.py:57] - INFO - 状态已初始化 -> 累计Tick: 0, 累计成交量: 0

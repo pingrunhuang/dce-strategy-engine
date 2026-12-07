@@ -1,0 +1,1 @@
+2026-08-17 13:36:29 - IBPROXYStrategy - [Arb_GC_ib_test.py:13] - INFO - IBPROXYStrategy initialized with settings: {'symbols': '{"IB_PROXY": ["FUT:GC:202608:COMEX:100:GC", "FUT:GC:202610:COMEX:100:GC"]}'}

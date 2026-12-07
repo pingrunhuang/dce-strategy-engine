@@ -1,0 +1,2 @@
+2026-07-31 15:42:35 - SpreadMonitor - [base_strategy.py:269] - INFO - [BaseStrategy] 已从 output/SpreadMonitor/positions.json 加载人工维护仓位
+2026-07-31 15:42:36 - SpreadMonitor - [base_strategy.py:306] - INFO - [BaseStrategy] 仓位已保存到 output/SpreadMonitor/positions.json

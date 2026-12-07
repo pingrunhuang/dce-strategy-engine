@@ -1,0 +1,6 @@
+2026-07-31 15:42:59 - SpreadMonitor - [base_strategy.py:269] - INFO - [BaseStrategy] 已从 output/SpreadMonitor/positions.json 加载人工维护仓位
+2026-07-31 15:42:59 - SpreadMonitor - [SpreadMonitor.py:103] - INFO - [SpreadMonitor] Initialized 1 pair(s): ['ATP-GC-09-10'], interval_ms=60000, max_points=1000, stale_threshold_ms=120000, total_symbols=3
+2026-07-31 15:42:59 - SpreadMonitor - [SpreadMonitor.py:114] - INFO - [SpreadMonitor] Started monitoring pairs: ['ATP-GC-09-10']
+2026-07-31 15:42:59 - SpreadMonitor - [SpreadMonitor.py:115] - INFO - [SpreadMonitor] Waiting for ticks on 3 symbols: ['CASH.USD.CNH.IDEALPRO', 'GC2609-COMEX', 'GC2610-COMEX']
+2026-07-31 15:43:31 - SpreadMonitor - [SpreadMonitor.py:120] - INFO - [SpreadMonitor] Stopping, 0 total history points across 1 pair(s)
+2026-07-31 15:43:31 - SpreadMonitor - [base_strategy.py:306] - INFO - [BaseStrategy] 仓位已保存到 output/SpreadMonitor/positions.json

@@ -1,0 +1,17 @@
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:341] - ERROR - [BaseStrategy] 缺少仓位文件 output/FilePositionStrategy/positions.json，已生成全 0 模板；请人工确认后重新启动 engine
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:609] - INFO - [BaseStrategy] before on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=3 short=0 net=3 long_yd=0 short_yd=0
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] after on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=4 short=0 net=4 long_yd=0 short_yd=0 delta_long=1 delta_short=0 delta_net=1
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:584] - DEBUG - [BaseStrategy] committed trade cursor strategy=FilePositionStrategy event_id=ib:t1 symbol=AAPL trade_cursor=0
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:423] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:400] - INFO - [BaseStrategy] 已从人工维护文件加载启动净仓 file=output/FilePositionStrategy/positions.json
+2026-08-27 09:42:30 - FilePositionStrategy - [base_strategy.py:651] - DEBUG - [BaseStrategy] 忽略外部持仓推送: symbol=AAPL direction=Direction.BUY volume=10 gateway=IB_PROXY

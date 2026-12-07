@@ -1,0 +1,2 @@
+2026-08-26 13:45:27 - SilverStrategy - [base_strategy.py:139] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2612 field=td.gateway is required
+2026-08-26 13:45:27 - SilverStrategy - [base_strategy.py:139] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2613 field=td gateway=RH_CN native_symbol=sil21612 conflicts_with_symbol=ag2612

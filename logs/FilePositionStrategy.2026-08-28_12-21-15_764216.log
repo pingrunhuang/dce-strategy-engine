@@ -1,0 +1,29 @@
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:366] - ERROR - [BaseStrategy] 缺少仓位文件 output/FilePositionStrategy/positions.json，已生成全 0 模板；请人工确认后重新启动 engine
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] before on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=3 short=0 net=3 long_yd=0 short_yd=0
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:662] - INFO - [BaseStrategy] after on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=4 short=0 net=4 long_yd=0 short_yd=0 delta_long=1 delta_short=0 delta_net=1
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:607] - DEBUG - [BaseStrategy] committed trade cursor strategy=FilePositionStrategy event_id=ib:t1 symbol=AAPL trade_cursor=0
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:446] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] before on_trade key=CTP|| apply_count=1 symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2 long=5 short=7 net=-2 long_yd=3 short_yd=4
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:662] - INFO - [BaseStrategy] after on_trade key=CTP|| apply_count=1 symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2 long=7 short=7 net=0 long_yd=3 short_yd=4 delta_long=2 delta_short=0 delta_net=2
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] before on_trade key=CTP|| apply_count=2 symbol=ag2612 direction=Direction.SELL offset=Offset.OPEN volume=1 long=7 short=7 net=0 long_yd=3 short_yd=4
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:662] - INFO - [BaseStrategy] after on_trade key=CTP|| apply_count=2 symbol=ag2612 direction=Direction.SELL offset=Offset.OPEN volume=1 long=7 short=8 net=-1 long_yd=3 short_yd=4 delta_long=0 delta_short=1 delta_net=-1
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] before on_trade key=CTP|| apply_count=3 symbol=ag2612 direction=Direction.SELL offset=Offset.CLOSEYESTERDAY volume=2 long=7 short=8 net=-1 long_yd=3 short_yd=4
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:662] - INFO - [BaseStrategy] after on_trade key=CTP|| apply_count=3 symbol=ag2612 direction=Direction.SELL offset=Offset.CLOSEYESTERDAY volume=2 long=5 short=8 net=-3 long_yd=1 short_yd=4 delta_long=-2 delta_short=0 delta_net=-2
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:632] - INFO - [BaseStrategy] before on_trade key=CTP|| apply_count=4 symbol=ag2612 direction=Direction.BUY offset=Offset.CLOSETODAY volume=3 long=5 short=8 net=-3 long_yd=1 short_yd=4
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:662] - INFO - [BaseStrategy] after on_trade key=CTP|| apply_count=4 symbol=ag2612 direction=Direction.BUY offset=Offset.CLOSETODAY volume=3 long=5 short=5 net=0 long_yd=1 short_yd=4 delta_long=0 delta_short=-3 delta_net=3
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:425] - INFO - [BaseStrategy] 已从人工维护文件加载启动仓位 file=output/FilePositionStrategy/positions.json
+2026-08-28 12:21:26 - FilePositionStrategy - [base_strategy.py:751] - DEBUG - [BaseStrategy] 忽略外部持仓推送: symbol=AAPL direction=Direction.BUY volume=10 gateway=IB_PROXY

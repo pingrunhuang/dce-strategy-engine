@@ -1,0 +1,6 @@
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:114] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|1|1 count=1 active_strategies=['AuStrategy'] symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:114] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=1 active_strategies=['StrategyA'] symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:145] - ERROR - [StrategyManager] unroutable TRADE: unknown strategy_id=MissingStrategy symbol=FUT:GC:202608:COMEX:100:GC gateway=IB_PROXY
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:114] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=1 active_strategies=[] symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:134] - ERROR - [StrategyManager] unroutable TRADE: missing strategy_id symbol=FUT:GC:202608:COMEX:100:GC gateway=IB_PROXY
+2026-08-15 00:56:30 - trading_engine - [strategy_manager.py:114] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=2 active_strategies=[] symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1

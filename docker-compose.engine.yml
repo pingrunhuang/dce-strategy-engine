@@ -1,0 +1,28 @@
+name: multi-market-trading-engine-runtime
+
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: docker/engine/Dockerfile
+    init: true
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      # atp-proxy runs in a separate Compose project and publishes these
+      # ports on the Docker host. 127.0.0.1 inside this container is not
+      # the host, so override the value loaded from .env here.
+      ATP_PROXY_HOST: ${ATP_PROXY_DOCKER_HOST:-host.docker.internal}
+      RH_CN_PROXY_HOST: ${RH_CN_PROXY_DOCKER_HOST:-host.docker.internal}
+      RH_GLOBAL_PROXY_HOST: ${RH_GLOBAL_PROXY_DOCKER_HOST:-host.docker.internal}
+      PYTHONUNBUFFERED: "1"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config.ini:/app/config.ini:ro
+      - ./output:/app/output
+      - ./logs:/app/logs
+    command: ["python", "run_engine.py", "--config", "config.ini"]
+    restart: "no"
+    stop_grace_period: 30s

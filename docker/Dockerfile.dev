@@ -1,0 +1,29 @@
+FROM python:3.10-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    LANG=en_US.UTF-8 \
+    LC_ALL=en_US.UTF-8 \
+    LANGUAGE=en_US:en
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        curl \
+        git \
+        git-lfs \
+        locales \
+        ninja-build \
+        pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir uv
+RUN git lfs install --system
+RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen \
+    && sed -i '/zh_CN.GB18030/s/^# //g' /etc/locale.gen \
+    && locale-gen
+
+WORKDIR /workspace
+
+CMD ["bash", "-lc", "tail -f /dev/null"]

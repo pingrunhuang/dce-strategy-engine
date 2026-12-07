@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMTrading Terminal</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --primary: #fcd535;
+            --canvas-dark: #0b0e11;
+            --surface-card: #1e2329;
+            --hairline: #2b3139;
+            --trading-up: #0ecb81;
+            --trading-down: #f6465d;
+            --body: #eaecef;
+        }
+
+        body {
+            background-color: var(--canvas-dark);
+            color: var(--body);
+            font-family: "BinanceNova", -apple-system, sans-serif;
+            margin: 0;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        .jetbrains {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .nav-item.active {
+            background-color: var(--surface-card);
+            border-left: 3px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .nav-sub-item.active {
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body class="h-screen overflow-hidden">
+    <div id="app" v-cloak class="h-full flex flex-col">
+        <div v-if="authChecking" class="fixed inset-0 z-[100] bg-[#0b0e11] flex items-center justify-center">
+            <div class="text-xs font-bold uppercase tracking-widest text-[#707a8a]">Checking session...</div>
+        </div>
+
+        <div v-else-if="!isAuthenticated" class="fixed inset-0 z-[100] bg-[#0b0e11] flex items-center justify-center p-4">
+            <form @submit.prevent="login" class="w-full max-w-sm border border-[#2b3139] bg-[#1e2329] rounded p-5">
+                <div class="text-[#fcd535] text-xl font-bold tracking-tighter">MMTRADING</div>
+                <div class="mt-1 text-xs text-[#707a8a] uppercase tracking-wider">Monitor Login</div>
+                <label class="block mt-5 text-[10px] text-[#707a8a] uppercase tracking-wider" for="monitor-username">Username</label>
+                <input id="monitor-username" v-model="loginForm.username" autocomplete="username" required
+                    class="mt-1.5 w-full bg-black border border-[#2b3139] rounded px-3 py-2.5 jetbrains text-sm text-white focus:outline-none focus:border-[#fcd535]">
+                <label class="block mt-4 text-[10px] text-[#707a8a] uppercase tracking-wider" for="monitor-password">Password</label>
+                <input id="monitor-password" v-model="loginForm.password" type="password" autocomplete="current-password" required
+                    class="mt-1.5 w-full bg-black border border-[#2b3139] rounded px-3 py-2.5 jetbrains text-sm text-white focus:outline-none focus:border-[#fcd535]">
+                <div v-if="loginError" class="mt-3 text-xs text-[#f6465d]">{{ loginError }}</div>
+                <button type="submit" :disabled="loginPending"
+                    class="mt-5 w-full bg-[#fcd535] text-black rounded px-3 py-2.5 text-sm font-bold disabled:opacity-50">
+                    {{ loginPending ? 'Signing in...' : 'Sign in' }}
+                </button>
+                <div class="mt-3 text-center text-[10px] text-[#707a8a]">Session remains active for 7 days</div>
+            </form>
+        </div>
+
+        <!-- Top Nav -->
+        <nav v-show="isAuthenticated" class="h-14 bg-[#0b0e11] border-b border-[#2b3139] px-3 md:px-6 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center space-x-4">
+                <button @click="mobileNavOpen = true"
+                    class="md:hidden w-9 h-9 border border-[#2b3139] rounded text-[#fcd535] text-xl leading-none flex items-center justify-center">
+                    &#9776;
+                </button>
+                <div class="text-[#fcd535] text-lg md:text-xl font-bold tracking-tighter">MMTRADING</div>
+                <div class="text-xs font-medium text-[#707a8a]">v0.1.0</div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div :class="['w-2 h-2 rounded-full', isConnected ? 'bg-[#0ecb81]' : 'bg-[#f6465d] animate-pulse']">
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-widest">{{ isConnected ? 'Live' : 'Disconnected'
+                    }}</span>
+                <button @click="logout" title="Sign out"
+                    class="text-[10px] font-bold uppercase tracking-widest text-[#707a8a] hover:text-white">Sign out</button>
+            </div>
+        </nav>
+
+        <div v-if="mobileNavOpen" @click="mobileNavOpen = false"
+            class="fixed inset-0 z-40 bg-black/60 md:hidden"></div>
+
+        <div v-show="isAuthenticated" class="flex-1 flex overflow-hidden">
+            <!-- Sidebar -->
+            <aside :class="['fixed md:static top-14 bottom-0 left-0 z-50 w-64 md:w-48 bg-[#0b0e11] border-r border-[#2b3139] flex flex-col py-4 overflow-y-auto transition-transform duration-200 md:translate-x-0',
+                            mobileNavOpen ? 'translate-x-0' : '-translate-x-full']">
+                <div class="md:hidden px-4 mb-3 flex justify-end">
+                    <button @click="mobileNavOpen = false"
+                        class="w-8 h-8 border border-[#2b3139] rounded text-[#707a8a] font-bold">X</button>
+                </div>
+                <!-- Logs Section -->
+                <div class="px-4 mb-2 text-[10px] font-bold text-[#707a8a] uppercase tracking-widest">Logs</div>
+                <nav class="space-y-1 mb-6">
+                    <button v-for="cat in logCategories" :key="cat.id"
+                        @click="setActiveView('log', cat.id)"
+                        :class="['nav-item w-full text-left px-4 py-2 text-sm transition-all',
+                                 activeView.type === 'log' && activeView.id === cat.id
+                                 ? 'active' : 'text-[#707a8a] hover:text-white']">
+                        {{ cat.name }}
+                    </button>
+                </nav>
+                <!-- Spread Charts Section -->
+                <div class="px-4 mb-2 text-[10px] font-bold text-[#707a8a] uppercase tracking-widest">Spreads</div>
+                <nav class="space-y-1">
+                    <button v-for="ch in spreadViews" :key="ch.id"
+                        @click="setActiveView('chart', ch.id)"
+                        :class="['nav-item w-full text-left px-4 py-2 text-sm transition-all',
+                                 activeView.type === 'chart' && activeView.id === ch.id
+                                 ? 'active' : 'text-[#707a8a] hover:text-white']">
+                        {{ ch.name }}
+                    </button>
+                </nav>
+                <div v-if="spreadViews.length === 0" class="px-4 py-1 text-[10px] text-[#474d57] italic">
+                    No pairs found
+                </div>
+                <!-- Balance Charts Section -->
+                <div class="px-4 mt-5 mb-2 text-[10px] font-bold text-[#707a8a] uppercase tracking-widest">Balances</div>
+                <nav class="space-y-1">
+                    <button v-for="dashboard in balanceDashboardConfigs" :key="dashboard.id"
+                        @click="setActiveView('balanceDashboard', dashboard.id)"
+                        :class="['nav-item w-full text-left px-4 py-2 text-sm transition-all',
+                                 activeView.type === 'balanceDashboard' && activeView.id === dashboard.id
+                                 ? 'active' : 'text-[#707a8a] hover:text-white']">
+                        {{ dashboard.navName }}
+                    </button>
+                </nav>
+                <div v-if="balanceDashboardConfigs.length === 0" class="px-4 py-1 text-[10px] text-[#474d57] italic">
+                    No balance monitors enabled
+                </div>
+                <!-- Position Monitor Section -->
+                <div class="px-4 mt-5 mb-2 text-[10px] font-bold text-[#707a8a] uppercase tracking-widest">Positions</div>
+                <nav class="space-y-1">
+                    <button @click="setActiveView('positions', 'PositionMonitor')"
+                        :class="['nav-item w-full text-left px-4 py-2 text-sm transition-all',
+                                 activeView.type === 'positions'
+                                 ? 'active' : 'text-[#707a8a] hover:text-white']">
+                        Position Monitor
+                    </button>
+                </nav>
+                <div class="mt-auto px-4 py-4 border-t border-[#2b3139]">
+                    <button @click="clearLogs"
+                        class="text-[10px] text-[#707a8a] hover:text-white uppercase font-bold">Clear Console</button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 bg-black overflow-hidden flex flex-col">
+                <!-- Log View -->
+                <template v-if="activeView.type === 'log'">
+                    <div ref="logContainer"
+                        class="flex-1 overflow-y-auto p-4 jetbrains text-[12px] space-y-1 leading-relaxed">
+                        <div v-for="(log, index) in filteredLogs" :key="index"
+                            class="flex space-x-3 py-0.5 border-b border-[#1e2329] group">
+                            <span class="text-[#474d57] flex-shrink-0">{{ log.time }}</span>
+                            <span
+                                :class="['px-1 rounded-[2px] text-[9px] font-bold uppercase self-center flex-shrink-0', getCategoryClass(log.category)]">
+                                {{ log.category }}
+                            </span>
+                            <span :class="['break-all', getContentClass(log.content)]">{{ log.content }}</span>
+                        </div>
+                        <div v-if="filteredLogs.length === 0" class="text-[#474d57] italic">No logs in this category...
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Chart View -->
+                <template v-if="activeView.type === 'chart' && activePair">
+                    <div class="flex-1 p-3 md:p-4 flex flex-col overflow-y-auto md:overflow-hidden">
+                        <div class="mb-3 flex-shrink-0">
+                            <div class="text-xs text-[#707a8a] uppercase tracking-wider">
+                                {{ activePairMeta && activePairMeta.kind === 'balance' ? 'Gateways' : 'Symbols' }}
+                            </div>
+                            <div class="text-sm font-bold jetbrains text-white break-all md:break-normal">{{ activeSymbolPair }}</div>
+                        </div>
+                        <!-- Stats Banner -->
+                        <div class="grid grid-cols-2 md:flex md:items-center md:space-x-8 gap-3 md:gap-0 mb-4 px-3 md:px-5 py-3 bg-[#1e2329] rounded flex-shrink-0">
+                            <div v-if="activePairMeta && activePairMeta.kind === 'spread'" class="min-w-0">
+                                <span class="text-[10px] text-[#707a8a] uppercase tracking-wider">Spread</span>
+                                <div :class="['text-2xl font-bold jetbrains',
+                                              pairLatest && pairLatest.spread >= 0
+                                              ? 'text-[#0ecb81]' : 'text-[#f6465d]']">
+                                    {{ pairLatest ? pairLatest.spread.toFixed(4) : '---' }}
+                                </div>
+                            </div>
+                            <div v-else class="min-w-0">
+                                <span class="text-[10px] text-[#707a8a] uppercase tracking-wider">Balance RMB</span>
+                                <div class="text-2xl font-bold jetbrains text-white">
+                                    {{ pairLatest ? pairLatest.balance_rmb.toFixed(2) : '---' }}
+                                </div>
+                            </div>
+                            <div class="hidden md:block w-px h-10 bg-[#2b3139]"></div>
+                            <div v-for="stat in pairStats" :key="stat.key" class="min-w-0">
+                                <span class="text-[10px] text-[#707a8a] uppercase tracking-wider">{{ stat.label }}</span>
+                                <div class="text-lg font-bold jetbrains text-white truncate">
+                                    {{ stat.value }}
+                                </div>
+                            </div>
+                            <div class="hidden md:block w-px h-10 bg-[#2b3139]"></div>
+                            <div v-if="activePairMeta && activePairMeta.kind === 'balance'" class="min-w-0">
+                                <span class="text-[10px] text-[#707a8a] uppercase tracking-wider">Session P&amp;L RMB</span>
+                                <div :class="['text-lg font-bold jetbrains',
+                                              activeNetProfit !== null && activeNetProfit >= 0
+                                              ? 'text-[#0ecb81]' : 'text-[#f6465d]']">
+                                    {{ activeNetProfit !== null
+                                       ? activeNetProfit.toFixed(2) : '---' }}
+                                </div>
+                            </div>
+                            <div v-if="activePairMeta && activePairMeta.kind === 'balance'"
+                                class="hidden md:block w-px h-10 bg-[#2b3139]"></div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] text-[#707a8a] uppercase tracking-wider">Last Update</span>
+                                <div class="text-sm font-bold jetbrains text-[#707a8a] truncate">
+                                    {{ pairLatest ? formatBeijingTimestamp(pairLatest.timestamp_ms) : '---' }}
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Chart -->
+                        <div class="h-[420px] md:h-auto md:flex-1 relative md:min-h-0">
+                            <canvas :ref="setChartCanvas"></canvas>
+                            <div v-if="pairHistory.length === 0"
+                                class="absolute inset-0 flex items-center justify-center text-[#474d57]">
+                                Waiting for monitor data...
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Balance Dashboard View -->
+                <template v-if="activeView.type === 'balanceDashboard'">
+                    <div class="flex-1 p-3 md:p-4 overflow-y-auto md:overflow-hidden flex flex-col min-h-0">
+                        <div class="flex items-start justify-between mb-2 flex-shrink-0">
+                            <div>
+                                <div class="text-lg md:text-xl font-bold text-white">{{ activeBalanceDashboardConfig.title }}</div>
+                                <div class="text-xs text-[#707a8a] uppercase tracking-wider mt-1">
+                                    {{ balanceDashboard ? balanceDashboard.sample_id : 'No Complete Snapshot' }}
+                                </div>
+                            </div>
+                            <div :class="['px-3 py-1 text-xs font-bold rounded border',
+                                          balanceDashboardStatus && balanceDashboardStatus.last_attempt_complete
+                                          ? 'border-[#0ecb81] text-[#0ecb81] bg-[#0ecb81]/10'
+                                          : 'border-[#fcd535] text-[#fcd535] bg-[#fcd535]/10']">
+                                {{ balanceStatusLabel }}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3 flex-shrink-0">
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-2 min-w-0">
+                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">Last Successful Update</div>
+                                <div class="jetbrains text-xs text-white mt-1 truncate">{{ formatBeijingTime(balanceDashboardStatus && balanceDashboardStatus.last_success_time) }}</div>
+                            </div>
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-2 min-w-0">
+                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">Latest Attempt</div>
+                                <div class="jetbrains text-xs text-white mt-1 truncate">{{ formatBeijingTime(balanceDashboardStatus && balanceDashboardStatus.last_attempt_time) }}</div>
+                            </div>
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-2 min-w-0">
+                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">Message</div>
+                                <div class="text-xs text-white mt-1 truncate">{{ balanceStatusMessage }}</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3 flex-shrink-0">
+                            <div v-for="metric in balanceAccountMetrics" :key="metric.key"
+                                class="bg-[#1e2329] border border-[#2b3139] rounded overflow-hidden">
+                                <div class="px-3 py-1.5 bg-[#073a4d] text-white text-xs md:text-sm font-bold truncate">{{ metric.title }}</div>
+                                <div class="p-3">
+                                    <div :class="['jetbrains text-lg md:text-xl 2xl:text-2xl font-bold leading-none truncate', metric.valueClass]">{{ metric.value }}</div>
+                                    <div class="text-[11px] text-[#707a8a] mt-2 truncate">{{ metric.formula }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 flex-shrink-0">
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded overflow-hidden">
+                                <div class="px-3 py-1.5 bg-[#073a4d] text-white text-sm font-bold">Current Total Balance (RMB)</div>
+                                <div class="p-3">
+                                    <div class="jetbrains text-2xl 2xl:text-3xl leading-none font-bold text-white truncate">{{ formatMoney(balanceDashboard && balanceDashboard.current_total_balance_rmb) }}</div>
+                                    <div class="text-xs text-[#86d957] mt-2">{{ activeBalanceDashboardConfig.totalFormula }}</div>
+                                </div>
+                            </div>
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded overflow-hidden">
+                                <div class="px-3 py-1.5 bg-[#073a4d] text-white text-sm font-bold">PnL</div>
+                                <div class="p-3">
+                                    <div :class="['jetbrains text-2xl 2xl:text-3xl leading-none font-bold truncate', getPositionClass(balanceDashboard ? balanceDashboard.pnl_rmb : 0)]">
+                                        {{ formatSignedMoney(balanceDashboard && balanceDashboard.pnl_rmb) }}
+                                    </div>
+                                    <div class="text-xs text-[#86d957] mt-2">Current - Yesterday</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-shrink-0">
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-3 min-w-0">
+                                <label class="text-[10px] text-[#707a8a] uppercase tracking-wider">USD.CNH</label>
+                                <input v-model="manualDraft.usd_cnh"
+                                    @focus="manualInputsEditing = true"
+                                    @blur="manualInputsEditing = false"
+                                    @input="markBalanceManualDirty"
+                                    class="mt-1.5 w-full bg-black border border-[#2b3139] rounded px-2 py-1.5 jetbrains text-sm text-white focus:outline-none focus:border-[#fcd535]"
+                                    inputmode="decimal">
+                            </div>
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-3 min-w-0">
+                                <label class="text-[10px] text-[#707a8a] uppercase tracking-wider">Yesterday Balance (RMB)</label>
+                                <input v-model="manualDraft.yesterday_balance_rmb"
+                                    @focus="manualInputsEditing = true"
+                                    @blur="manualInputsEditing = false"
+                                    @input="markBalanceManualDirty"
+                                    class="mt-1.5 w-full bg-black border border-[#2b3139] rounded px-2 py-1.5 jetbrains text-sm text-white focus:outline-none focus:border-[#fcd535]"
+                                    inputmode="decimal">
+                            </div>
+                            <div class="bg-[#1e2329] border border-[#2b3139] rounded p-3 flex items-end gap-3 min-w-0">
+                                <button @click="saveBalanceManualInputs"
+                                    class="bg-[#fcd535] text-black text-sm font-bold px-4 py-1.5 rounded hover:bg-[#e5bf2d] flex-shrink-0">
+                                    Save
+                                </button>
+                                <div :class="['text-xs pb-1 truncate', manualSaveError ? 'text-[#f6465d]' : 'text-[#707a8a]']">
+                                    {{ manualSaveMessage || 'Manual inputs' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Position Monitor View -->
+                <template v-if="activeView.type === 'positions'">
+                    <div class="flex-1 p-3 md:p-4 overflow-y-auto">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div>
+                                <div class="text-xl md:text-2xl font-bold text-white">Position Monitor</div>
+                                <div class="text-xs text-[#707a8a] uppercase tracking-wider mt-1">
+                                    {{ positionSnapshot ? positionSnapshot.sample_id : 'No Complete Snapshot' }}
+                                </div>
+                            </div>
+                            <div :class="['px-3 py-1 text-xs font-bold rounded border',
+                                          positionStatus && positionStatus.last_attempt_complete
+                                          ? 'border-[#0ecb81] text-[#0ecb81] bg-[#0ecb81]/10'
+                                          : 'border-[#fcd535] text-[#fcd535] bg-[#fcd535]/10']">
+                                {{ positionStatusLabel }}
+                            </div>
+                        </div>
+
+                        <div class="bg-[#1e2329] border border-[#2b3139] rounded px-3 py-2 mb-4">
+                            <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-6 gap-y-1 text-xs">
+                                <div class="min-w-0">
+                                    <span class="text-[#707a8a] uppercase tracking-wider">Last success:</span>
+                                    <span class="jetbrains text-white ml-2">{{ formatBeijingTime(positionStatus && positionStatus.last_success_time) }}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[#707a8a] uppercase tracking-wider">Latest attempt:</span>
+                                    <span class="jetbrains text-white ml-2">{{ formatBeijingTime(positionStatus && positionStatus.last_attempt_time) }}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[#707a8a] uppercase tracking-wider">Message:</span>
+                                    <span class="text-white ml-2">{{ positionStatusMessage }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="!positionSnapshot" class="h-80 flex items-center justify-center text-[#474d57]">
+                            Waiting for the first complete position snapshot...
+                        </div>
+
+                        <div v-else class="space-y-4">
+                            <section v-for="gateway in positionGateways" :key="gateway">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-lg font-bold text-white">{{ gateway }} account</div>
+                                    <div class="text-xs text-[#707a8a] jetbrains">
+                                        {{ positionRows(gateway).length }} symbol(s)
+                                    </div>
+                                </div>
+                                <div class="hidden md:block overflow-x-auto border border-[#2b3139] rounded">
+                                    <table class="w-full min-w-[780px] table-fixed text-sm">
+                                        <colgroup>
+                                            <col style="width: 46%;">
+                                            <col style="width: 18%;">
+                                            <col style="width: 18%;">
+                                            <col style="width: 18%;">
+                                        </colgroup>
+                                        <thead class="bg-[#176781] text-white">
+                                            <tr>
+                                                <th class="text-left px-4 py-3 font-bold">Symbol</th>
+                                                <th class="text-right px-4 py-3 font-bold">net_pos</th>
+                                                <th class="text-right px-4 py-3 font-bold">long_pos</th>
+                                                <th class="text-right px-4 py-3 font-bold">short_pos</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="jetbrains">
+                                            <tr v-for="row in positionRows(gateway)" :key="`${gateway}-${row.symbol}`"
+                                                class="odd:bg-[#161a20] even:bg-[#1e2329] border-t border-[#2b3139]">
+                                                <td class="px-4 py-2 text-white truncate" :title="row.symbol">{{ row.symbol }}</td>
+                                                <td :class="['px-4 py-2 text-right font-bold', getPositionClass(row.net_pos)]">{{ row.net_pos }}</td>
+                                                <td class="px-4 py-2 text-right text-[#0ecb81]">{{ row.long_pos }}</td>
+                                                <td class="px-4 py-2 text-right text-[#f6465d]">{{ row.short_pos }}</td>
+                                            </tr>
+                                            <tr v-if="positionRows(gateway).length === 0">
+                                                <td colspan="4" class="px-4 py-6 text-center text-[#707a8a] bg-[#161a20]">
+                                                    No positions
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="md:hidden space-y-2">
+                                    <div v-for="row in positionRows(gateway)" :key="`${gateway}-${row.symbol}-mobile`"
+                                        class="bg-[#1e2329] border border-[#2b3139] rounded overflow-hidden">
+                                        <div class="px-3 py-2 bg-[#176781] text-white jetbrains text-sm font-bold break-all">
+                                            {{ row.symbol }}
+                                        </div>
+                                        <div class="grid grid-cols-3 divide-x divide-[#2b3139] jetbrains">
+                                            <div class="p-3">
+                                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">net</div>
+                                                <div :class="['text-lg font-bold mt-1', getPositionClass(row.net_pos)]">{{ row.net_pos }}</div>
+                                            </div>
+                                            <div class="p-3">
+                                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">long</div>
+                                                <div class="text-lg font-bold text-[#0ecb81] mt-1">{{ row.long_pos }}</div>
+                                            </div>
+                                            <div class="p-3">
+                                                <div class="text-[10px] text-[#707a8a] uppercase tracking-wider">short</div>
+                                                <div class="text-lg font-bold text-[#f6465d] mt-1">{{ row.short_pos }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div v-if="positionRows(gateway).length === 0"
+                                        class="px-4 py-6 text-center text-[#707a8a] bg-[#161a20] border border-[#2b3139] rounded">
+                                        No positions
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </template>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        window.MONITOR_BASE = __MONITOR_PUBLIC_PATH__;
+        const MONITOR_BASE = String(window.MONITOR_BASE || '').replace(/\/+$/, '');
+        const apiUrl = (path) => MONITOR_BASE + path;
+
+        const { createApp, ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } = Vue;
+
+        // ── Chart colour palette (cycles for additional pairs) ─────────
+        const CHART_COLORS = [
+            { border: '#fcd535', bg: 'rgba(252, 213, 53, 0.06)' },
+            { border: '#0ecb81', bg: 'rgba(14, 203, 129, 0.06)' },
+            { border: '#5e9cff', bg: 'rgba(94, 156, 255, 0.06)' },
+            { border: '#f6465d', bg: 'rgba(246, 70, 93, 0.06)' },
+            { border: '#a26ef0', bg: 'rgba(162, 110, 240, 0.06)' },
+        ];
+
+        createApp({
+            setup() {
+                // Authentication
+                const authChecking = ref(true);
+                const isAuthenticated = ref(false);
+                const loginPending = ref(false);
+                const loginError = ref('');
+                const loginForm = reactive({ username: '', password: '' });
+
+                // ── Connection & Logs ──────────────────────────────────
+                const isConnected = ref(false);
+                const logs = ref([]);
+                const logContainer = ref(null);
+                let activeSocket = null;
+                let reconnectTimer = null;
+
+                // ── View State ─────────────────────────────────────────
+                const activeView = ref({ type: 'log', id: 'ALL' });
+                const activePair = ref(null);
+                const mobileNavOpen = ref(false);
+                const EMPTY_BALANCE_DASHBOARD = {
+                    id: '',
+                    navName: '',
+                    title: 'Balance Monitor',
+                    gateways: [],
+                    totalFormula: '',
+                };
+                const balanceDashboardConfigs = ref([]);
+
+                const BUILTIN_CATEGORIES = {
+                    'ALL': 'All Logs',
+                    'ENGINE': 'Engine',
+                    'MARKET': 'Market'
+                };
+                const strategyCategories = reactive(new Set());
+                const logCategories = computed(() => {
+                    const cats = Object.entries(BUILTIN_CATEGORIES).map(([id, name]) => ({ id, name }));
+                    for (const name of [...strategyCategories].sort()) {
+                        cats.push({ id: name, name });
+                    }
+                    return cats;
+                });
+
+                const chartViews = ref([]);
+                const spreadViews = computed(() => chartViews.value.filter(c => c.kind === 'spread'));
+                const balanceViews = computed(() => chartViews.value.filter(c => c.kind === 'balance'));
+
+                // ── Pair Data Store ────────────────────────────────────
+                // pairData: { 'AG-SI': { history: [], latest: null }, ... }
+                const pairData = ref({});
+                let chartInstance = null;
+                let pollInterval = null;
+                let chartCanvas = null;
+                const positionSnapshot = ref(null);
+                const positionStatus = ref(null);
+                const balanceDashboard = ref(null);
+                const balanceDashboardStatus = ref(null);
+                const manualDraft = reactive({
+                    usd_cnh: '',
+                    yesterday_balance_rmb: ''
+                });
+                const manualInputsEditing = ref(false);
+                const manualInputsDirty = ref(false);
+                const manualSaveMessage = ref('');
+                const manualSaveError = ref(false);
+
+                const stopSessionActivity = () => {
+                    stopPolling();
+                    if (reconnectTimer) {
+                        clearTimeout(reconnectTimer);
+                        reconnectTimer = null;
+                    }
+                    if (activeSocket) {
+                        activeSocket.close();
+                        activeSocket = null;
+                    }
+                    isConnected.value = false;
+                };
+
+                const handleUnauthorized = () => {
+                    if (!isAuthenticated.value) return;
+                    isAuthenticated.value = false;
+                    loginError.value = 'Your session expired. Please sign in again.';
+                    stopSessionActivity();
+                };
+
+                const apiFetch = async (url, options) => {
+                    const response = await fetch(apiUrl(url), options);
+                    if (response.status === 401) {
+                        handleUnauthorized();
+                    }
+                    return response;
+                };
+
+                const initializeAuthenticatedApp = async () => {
+                    connect();
+                    await discoverPairs();
+                    await discoverBalances();
+                    await discoverBalanceDashboards();
+                };
+
+                const checkAuthStatus = async () => {
+                    authChecking.value = true;
+                    try {
+                        const response = await fetch(apiUrl('/api/auth/status'), { cache: 'no-store' });
+                        const data = response.ok ? await response.json() : {};
+                        isAuthenticated.value = data.authenticated === true;
+                        if (isAuthenticated.value) {
+                            loginError.value = '';
+                            await initializeAuthenticatedApp();
+                        }
+                    } catch (error) {
+                        isAuthenticated.value = false;
+                        loginError.value = 'Unable to reach the monitor server.';
+                    } finally {
+                        authChecking.value = false;
+                    }
+                };
+
+                const login = async () => {
+                    loginPending.value = true;
+                    loginError.value = '';
+                    try {
+                        const response = await fetch(apiUrl('/api/auth/login'), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(loginForm)
+                        });
+                        const data = await response.json();
+                        if (!response.ok) {
+                            loginError.value = data.detail || 'Sign in failed.';
+                            return;
+                        }
+                        loginForm.password = '';
+                        isAuthenticated.value = true;
+                        await initializeAuthenticatedApp();
+                    } catch (error) {
+                        loginError.value = 'Unable to reach the monitor server.';
+                    } finally {
+                        loginPending.value = false;
+                    }
+                };
+
+                const logout = async () => {
+                    try {
+                        await fetch(apiUrl('/api/auth/logout'), { method: 'POST' });
+                    } finally {
+                        stopSessionActivity();
+                        isAuthenticated.value = false;
+                        loginForm.password = '';
+                        loginError.value = '';
+                    }
+                };
+
+                // ── Derived: current pair's data ───────────────────────
+                const pairHistory = computed(() => {
+                    if (!activePair.value) return [];
+                    const pd = pairData.value[activePair.value];
+                    return pd ? pd.history : [];
+                });
+
+                const pairLatest = computed(() => {
+                    if (!activePair.value) return null;
+                    const pd = pairData.value[activePair.value];
+                    return pd ? pd.latest : null;
+                });
+
+                const activePairMeta = computed(() => {
+                    return chartViews.value.find(c => c.id === activePair.value) || null;
+                });
+
+                const activeSummary = computed(() => {
+                    if (!activePair.value) return null;
+                    return pairData.value[activePair.value]?.summary || null;
+                });
+
+                const activeNetProfit = computed(() => {
+                    const liveProfit = pairLatest.value?.net_profit_rmb;
+                    if (typeof liveProfit === 'number') return liveProfit;
+                    const summaryProfit = activeSummary.value?.net_profit_rmb;
+                    return typeof summaryProfit === 'number' ? summaryProfit : null;
+                });
+
+                const activeSymbolPair = computed(() => {
+                    if (activePairMeta.value?.kind === 'balance') {
+                        return activePairMeta.value.gateways.join(' + ') || '---';
+                    }
+                    const symbols = activePairMeta.value?.symbols || {};
+                    if (symbols.leg1 && symbols.leg2) {
+                        return `${symbols.leg1} / ${symbols.leg2}`;
+                    }
+                    return activePairMeta.value?.name || activePair.value || '---';
+                });
+
+                const pairStats = computed(() => {
+                    if (!pairLatest.value) return [];
+                    const p = pairLatest.value;
+                    const stats = [];
+                    const metaKeys = activePairMeta.value?.kind === 'balance'
+                        ? [
+                            'time', 'timestamp_ms', 'gateway', 'account_id',
+                            'balance_rmb', 'initial_balance_rmb', 'net_profit_rmb'
+                        ]
+                        : ['time', 'timestamp_ms', 'spread'];
+                    for (const key of Object.keys(p)) {
+                        if (!metaKeys.includes(key)) {
+                            const configuredLabel = activePairMeta.value?.statLabels?.[key];
+                            const label = configuredLabel || key.replace(/_/g, ' ').toUpperCase();
+                            const val = p[key];
+                            stats.push({
+                                key,
+                                label,
+                                value: val === null || val === undefined
+                                    ? '---'
+                                    : (val.toFixed ? val.toFixed(4) : val)
+                            });
+                        }
+                    }
+                    return stats;
+                });
+
+                const positionGateways = computed(() => {
+                    const gateways = positionSnapshot.value?.gateways || {};
+                    return Object.keys(gateways).sort();
+                });
+
+                const positionStatusLabel = computed(() => {
+                    if (!positionStatus.value) return 'Waiting';
+                    return positionStatus.value.last_attempt_complete
+                        ? 'Complete'
+                        : 'Not Updated';
+                });
+
+                const positionStatusMessage = computed(() => {
+                    return positionStatus.value?.message || 'Waiting for position monitor data...';
+                });
+
+                const balanceStatusLabel = computed(() => {
+                    if (!balanceDashboardStatus.value) return 'Waiting';
+                    return balanceDashboardStatus.value.last_attempt_complete
+                        ? 'Complete'
+                        : 'Not Updated';
+                });
+
+                const balanceStatusMessage = computed(() => {
+                    return balanceDashboardStatus.value?.message || 'Waiting for balance monitor data...';
+                });
+
+                const activeBalanceDashboardConfig = computed(() => {
+                    return balanceDashboardConfigs.value.find(
+                        dashboard => dashboard.id === activeView.value.id
+                    ) || balanceDashboardConfigs.value[0] || EMPTY_BALANCE_DASHBOARD;
+                });
+
+                const balanceGatewayLabel = (gateway) => {
+                    if (gateway === 'IB_PROXY') return 'IB';
+                    return gateway;
+                };
+
+                const balanceGatewayDefaultUnit = (gateway) => {
+                    if (['CTP', 'RH_CN'].includes(gateway)) return 'rmb';
+                    return 'usd';
+                };
+
+                const balanceAccountUnit = (gateway, account) => {
+                    const raw = String(account?.currency || '').toUpperCase();
+                    if (['CNY', 'CNH', 'RMB'].includes(raw)) return 'rmb';
+                    if (raw) return raw.toLowerCase();
+                    return balanceGatewayDefaultUnit(gateway);
+                };
+
+                const balanceAccountMetrics = computed(() => {
+                    const accounts = balanceDashboard.value?.accounts || {};
+                    const rows = [];
+                    const configuredGateways = activeBalanceDashboardConfig.value.gateways || [];
+                    const gateways = [
+                        ...configuredGateways,
+                        ...Object.keys(accounts).filter(gateway => !configuredGateways.includes(gateway)).sort()
+                    ];
+                    for (const gateway of gateways) {
+                        const account = accounts[gateway];
+                        const label = balanceGatewayLabel(gateway);
+                        const unit = balanceAccountUnit(gateway, account);
+                        rows.push({
+                            key: `${gateway}-total`,
+                            title: `${label} 总资产 (${unit.toLowerCase()})`,
+                            value: account ? formatMoney(account.total_assets) : '---',
+                            formula: 'Queried from account balance',
+                            valueClass: 'text-white'
+                        });
+                        rows.push({
+                            key: `${gateway}-available`,
+                            title: `${label} 可用资金 (${unit.toLowerCase()})`,
+                            value: account ? formatMoney(account.available_funds) : '---',
+                            formula: 'Queried from available funds',
+                            valueClass: 'text-white'
+                        });
+                        rows.push({
+                            key: `${gateway}-risk`,
+                            title: `${label} 风险度`,
+                            value: account && account.risk_ratio !== null
+                                ? `${(account.risk_ratio * 100).toFixed(2)}%`
+                                : '---',
+                            formula: '1 - Available / Total',
+                            valueClass: account && account.risk_ratio > 0.5
+                                ? 'text-[#fcd535]'
+                                : 'text-[#86d957]'
+                        });
+                    }
+                    return rows;
+                });
+
+                // ── Canvas ref callback ────────────────────────────────
+                const setChartCanvas = (el) => {
+                    chartCanvas = el;
+                };
+
+                // ── Log Helpers ────────────────────────────────────────
+                const filteredLogs = computed(() => {
+                    if (activeView.value.type !== 'log') return [];
+                    if (activeView.value.id === 'ALL') return logs.value;
+                    return logs.value.filter(l => l.category === activeView.value.id);
+                });
+
+                const getCategoryClass = (cat) => {
+                    if (cat === 'ENGINE') return 'bg-blue-900 text-blue-200';
+                    if (cat === 'MARKET') return 'bg-green-900 text-[#0ecb81]';
+                    // Strategy-specific — use purple tones with distinct shades
+                    if (strategyCategories.has(cat)) {
+                        // Hash the name for a stable colour
+                        let hash = 0;
+                        for (let i = 0; i < cat.length; i++) hash = cat.charCodeAt(i) + ((hash << 5) - hash);
+                        const hue = 260 + (Math.abs(hash) % 40); // 260–300 (purple range)
+                        return `bg-purple-900 text-[hsl(${hue},70%,75%)]`;
+                    }
+                    return 'bg-gray-800 text-gray-300';
+                };
+
+                const getContentClass = (content) => {
+                    if (content.includes('ERROR')) return 'text-[#f6465d]';
+                    if (content.includes('WARNING')) return 'text-[#fcd535]';
+                    return 'text-[#eaecef]';
+                };
+
+                const getPositionClass = (value) => {
+                    if (value > 0) return 'text-[#0ecb81]';
+                    if (value < 0) return 'text-[#f6465d]';
+                    return 'text-[#eaecef]';
+                };
+
+                const positionRows = (gateway) => {
+                    return positionSnapshot.value?.gateways?.[gateway] || [];
+                };
+
+                const formatBeijingTime = (value) => {
+                    if (!value) return '---';
+                    return value.replace('T', ' ').replace(/\+08:00$/, '') + ' Beijing Time';
+                };
+
+                const formatBeijingTimestamp = (timestampMs) => {
+                    const timestamp = Number(timestampMs);
+                    if (!Number.isFinite(timestamp)) return '---';
+
+                    const parts = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'Asia/Shanghai',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false,
+                    }).formatToParts(new Date(timestamp));
+
+                    const valueByType = Object.fromEntries(
+                        parts.map(part => [part.type, part.value])
+                    );
+                    return `${valueByType.year}-${valueByType.month}-${valueByType.day} ` +
+                        `${valueByType.hour}:${valueByType.minute}:${valueByType.second} Beijing Time`;
+                };
+
+                const formatMoney = (value) => {
+                    if (value === null || value === undefined || value === '') return '---';
+                    const num = Number(value);
+                    if (!Number.isFinite(num)) return '---';
+                    return num.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                };
+
+                const formatSignedMoney = (value) => {
+                    if (value === null || value === undefined || value === '') return '---';
+                    const num = Number(value);
+                    if (!Number.isFinite(num)) return '---';
+                    const sign = num > 0 ? '+' : '';
+                    return `${sign}${formatMoney(num)} RMB`;
+                };
+
+                const clearLogs = () => { logs.value = []; };
+
+                const scrollToBottom = () => {
+                    if (logContainer.value) {
+                        logContainer.value.scrollTop = logContainer.value.scrollHeight;
+                    }
+                };
+
+                // ── View Switching ─────────────────────────────────────
+                const setActiveView = (type, id) => {
+                    mobileNavOpen.value = false;
+                    stopPolling();
+                    destroyChart();
+                    activeView.value = { type, id };
+                    if (type === 'chart') {
+                        activePair.value = id;
+                        ensurePairData(id).then(() => {
+                            nextTick(() => createChart());
+                            startPolling();
+                        });
+                    } else if (type === 'balanceDashboard') {
+                        activePair.value = null;
+                        manualInputsDirty.value = false;
+                        manualInputsEditing.value = false;
+                        manualSaveMessage.value = '';
+                        manualSaveError.value = false;
+                        loadBalanceDashboard().then(() => {
+                            startPolling();
+                        });
+                    } else if (type === 'positions') {
+                        activePair.value = null;
+                        loadPositions().then(() => {
+                            startPolling();
+                        });
+                    } else {
+                        activePair.value = null;
+                    }
+                };
+
+                const balanceDashboardApiBase = () => {
+                    const monitorName = activeBalanceDashboardConfig.value.id;
+                    if (!monitorName || monitorName === 'BalanceMonitor') {
+                        return '/api/balance-dashboard';
+                    }
+                    return `/api/balance-dashboard/${encodeURIComponent(monitorName)}`;
+                };
+
+                // ── Pair Discovery ─────────────────────────────────────
+                const discoverPairs = async () => {
+                    try {
+                        const resp = await apiFetch('/api/spread/pairs');
+                        if (resp.ok) {
+                            const pairs = await resp.json();
+                            chartViews.value = pairs.map(pair => {
+                                if (typeof pair === 'string') {
+                                    return {
+                                        id: pair,
+                                        name: pair.replace(/_/g, ' '),
+                                        kind: 'spread',
+                                        resourceId: pair,
+                                        symbols: {},
+                                        statLabels: {}
+                                    };
+                                }
+                                return {
+                                    id: pair.id,
+                                    name: pair.name,
+                                    kind: 'spread',
+                                    resourceId: pair.id,
+                                    symbols: pair.symbols || {},
+                                    statLabels: pair.stat_labels || {}
+                                };
+                            });
+                            // Pre-init data stores
+                            for (const pair of chartViews.value) {
+                                if (!pairData.value[pair.id]) {
+                                    pairData.value[pair.id] = { history: [], latest: null };
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('[SpreadMonitor] Failed to discover pairs:', e);
+                    }
+                };
+
+                const discoverBalanceDashboards = async () => {
+                    try {
+                        const resp = await apiFetch('/api/balance-dashboard');
+                        if (!resp.ok) {
+                            balanceDashboardConfigs.value = [];
+                            return;
+                        }
+                        const dashboards = await resp.json();
+                        balanceDashboardConfigs.value = Array.isArray(dashboards)
+                            ? dashboards
+                            : [];
+                        if (activeView.value.type === 'balanceDashboard') {
+                            const ids = new Set(
+                                balanceDashboardConfigs.value.map(dashboard => dashboard.id)
+                            );
+                            if (!ids.has(activeView.value.id)) {
+                                const fallback = balanceDashboardConfigs.value[0];
+                                activeView.value = fallback
+                                    ? { type: 'balanceDashboard', id: fallback.id }
+                                    : { type: 'log', id: 'ALL' };
+                            }
+                        }
+                    } catch (e) {
+                        console.error('[BalanceMonitor] Failed to discover dashboards:', e);
+                        balanceDashboardConfigs.value = [];
+                    }
+                };
+
+                const discoverBalances = async () => {
+                    try {
+                        const resp = await apiFetch('/api/balance/gateways');
+                        if (!resp.ok) return;
+                        const gateways = await resp.json();
+                        for (const gateway of gateways) {
+                            const id = `balance-${gateway.id}`;
+                            const statLabels = {
+                                currency: 'Currency'
+                            };
+                            for (const sourceGateway of gateway.gateways || []) {
+                                statLabels[`${sourceGateway.toLowerCase()}_balance_rmb`] =
+                                    `${sourceGateway} Balance RMB`;
+                            }
+                            chartViews.value.push({
+                                id,
+                                name: gateway.name,
+                                kind: 'balance',
+                                resourceId: gateway.id,
+                                symbols: {},
+                                gateways: gateway.gateways || [],
+                                statLabels
+                            });
+                            pairData.value[id] = {
+                                history: [],
+                                latest: null,
+                                summary: null
+                            };
+                        }
+                    } catch (e) {
+                        console.error('[BalanceMonitor] Failed to discover gateways:', e);
+                    }
+                };
+
+                // ── Pair Data Loading ──────────────────────────────────
+                const applyLatestData = (store, data) => {
+                    store.latest = data;
+                    const existingIndex = store.history.findIndex(
+                        point => point.timestamp_ms === data.timestamp_ms
+                    );
+                    if (existingIndex >= 0) {
+                        store.history = store.history.map((point, index) =>
+                            index === existingIndex ? data : point
+                        );
+                    } else {
+                        store.history = [...store.history, data];
+                        if (store.history.length > 1000) {
+                            store.history = store.history.slice(-1000);
+                        }
+                    }
+                };
+
+                const ensurePairData = async (pairName) => {
+                    // Initialise store if needed
+                    if (!pairData.value[pairName]) {
+                        pairData.value[pairName] = { history: [], latest: null };
+                    }
+                    const store = pairData.value[pairName];
+                    const meta = chartViews.value.find(c => c.id === pairName);
+                    const basePath = meta?.kind === 'balance'
+                        ? `/api/balance/${encodeURIComponent(meta.resourceId)}`
+                        : `/api/spread/${encodeURIComponent(meta?.resourceId || pairName)}`;
+                    // Only load history once
+                    if (store.history.length === 0) {
+                        try {
+                            const resp = await apiFetch(basePath);
+                            if (resp.ok) {
+                                const data = await resp.json();
+                                store.history = Array.isArray(data) ? data : [];
+                                if (store.history.length > 0) {
+                                    store.latest = store.history[store.history.length - 1];
+                                }
+                            }
+                        } catch (e) {
+                            console.error(`[SpreadMonitor] Failed to load history for ${pairName}:`, e);
+                        }
+                    }
+                    if (meta?.kind === 'balance') {
+                        try {
+                            const [latestResp, summaryResp] = await Promise.all([
+                                apiFetch(`${basePath}/latest`),
+                                apiFetch(`${basePath}/summary`)
+                            ]);
+                            if (latestResp.ok) {
+                                const latest = await latestResp.json();
+                                if (latest) applyLatestData(store, latest);
+                            }
+                            store.summary = summaryResp.ok
+                                ? await summaryResp.json()
+                                : null;
+                        } catch (e) {
+                            console.error(`[BalanceMonitor] Failed to load latest data for ${meta.resourceId}:`, e);
+                        }
+                    }
+                };
+
+                const loadBalanceDashboard = async () => {
+                    try {
+                        const basePath = balanceDashboardApiBase();
+                        const [latestResp, statusResp, manualResp] = await Promise.all([
+                            apiFetch(`${basePath}/latest`),
+                            apiFetch(`${basePath}/status`),
+                            apiFetch(`${basePath}/manual-inputs`)
+                        ]);
+                        if (latestResp.ok) {
+                            balanceDashboard.value = await latestResp.json();
+                        }
+                        if (statusResp.ok) {
+                            balanceDashboardStatus.value = await statusResp.json();
+                        }
+                        if (manualResp.ok) {
+                            const manual = await manualResp.json();
+                            if (!manualInputsEditing.value && !manualInputsDirty.value) {
+                                manualDraft.usd_cnh = manual.usd_cnh ?? '';
+                                manualDraft.yesterday_balance_rmb = manual.yesterday_balance_rmb ?? '';
+                            }
+                        }
+                    } catch (e) {
+                        console.error('[BalanceMonitor] Failed to load dashboard:', e);
+                    }
+                };
+
+                const markBalanceManualDirty = () => {
+                    manualInputsDirty.value = true;
+                    manualSaveError.value = false;
+                    manualSaveMessage.value = 'Unsaved';
+                };
+
+                const saveBalanceManualInputs = async () => {
+                    manualSaveMessage.value = '';
+                    manualSaveError.value = false;
+                    try {
+                        const resp = await apiFetch(`${balanceDashboardApiBase()}/manual-inputs`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                usd_cnh: manualDraft.usd_cnh,
+                                yesterday_balance_rmb: manualDraft.yesterday_balance_rmb
+                            })
+                        });
+                        const data = await resp.json();
+                        if (!resp.ok) {
+                            manualSaveError.value = true;
+                            manualSaveMessage.value = data.error || 'Save failed';
+                            return;
+                        }
+                        manualDraft.usd_cnh = data.usd_cnh;
+                        manualDraft.yesterday_balance_rmb = data.yesterday_balance_rmb;
+                        manualInputsDirty.value = false;
+                        manualInputsEditing.value = false;
+                        manualSaveMessage.value = 'Saved';
+                        await loadBalanceDashboard();
+                    } catch (e) {
+                        manualSaveError.value = true;
+                        manualSaveMessage.value = 'Save failed';
+                    }
+                };
+
+                const loadPositions = async () => {
+                    try {
+                        const [latestResp, statusResp] = await Promise.all([
+                            apiFetch('/api/positions/latest'),
+                            apiFetch('/api/positions/status')
+                        ]);
+                        if (latestResp.ok) {
+                            positionSnapshot.value = await latestResp.json();
+                        }
+                        if (statusResp.ok) {
+                            positionStatus.value = await statusResp.json();
+                        }
+                    } catch (e) {
+                        console.error('[PositionMonitor] Failed to load positions:', e);
+                    }
+                };
+
+                const pollLatest = async () => {
+                    if (activeView.value.type === 'balanceDashboard') {
+                        await loadBalanceDashboard();
+                        return;
+                    }
+                    if (activeView.value.type === 'positions') {
+                        await loadPositions();
+                        return;
+                    }
+                    if (!activePair.value) return;
+                    const pairName = activePair.value;
+                    const meta = chartViews.value.find(c => c.id === pairName);
+                    const basePath = meta?.kind === 'balance'
+                        ? `/api/balance/${encodeURIComponent(meta.resourceId)}`
+                        : `/api/spread/${encodeURIComponent(meta?.resourceId || pairName)}`;
+                    try {
+                        const resp = await apiFetch(`${basePath}/latest`);
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            if (data) {
+                                const store = pairData.value[pairName];
+                                if (!store) return;
+                                applyLatestData(store, data);
+                                nextTick(() => createChart());
+                            }
+                        }
+                    } catch (e) {
+                        console.error(`[SpreadMonitor] Poll error for ${pairName}:`, e);
+                    }
+                };
+
+                const startPolling = () => {
+                    stopPolling();
+                    pollInterval = setInterval(pollLatest, 5000);
+                };
+
+                const stopPolling = () => {
+                    if (pollInterval) {
+                        clearInterval(pollInterval);
+                        pollInterval = null;
+                    }
+                };
+
+                // ── Chart Rendering ────────────────────────────────────
+                const destroyChart = () => {
+                    if (chartInstance) {
+                        chartInstance.destroy();
+                        chartInstance = null;
+                    }
+                };
+
+                const createChart = () => {
+                    if (!chartCanvas) return;
+                    destroyChart();
+                    if (!activePair.value) return;
+
+                    const store = pairData.value[activePair.value];
+                    if (!store || store.history.length === 0) return;
+
+                    // Pick colour from palette
+                    const idx = chartViews.value.findIndex(c => c.id === activePair.value);
+                    const color = CHART_COLORS[idx % CHART_COLORS.length];
+
+                    const ctx = chartCanvas.getContext('2d');
+                    const labels = store.history.map(d => {
+                        const t = new Date(d.timestamp_ms);
+                        return t.getHours().toString().padStart(2, '0') + ':'
+                             + t.getMinutes().toString().padStart(2, '0') + ':'
+                             + t.getSeconds().toString().padStart(2, '0');
+                    });
+                    const isBalance = activePairMeta.value?.kind === 'balance';
+                    const spreadData = store.history.map(
+                        d => isBalance ? d.balance_rmb : d.spread
+                    );
+                    const pairLabel = activeSymbolPair.value;
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: isBalance ? `${pairLabel} Balance RMB` : `${pairLabel} Spread`,
+                                data: spreadData,
+                                borderColor: color.border,
+                                backgroundColor: color.bg,
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 200 },
+                            interaction: {
+                                intersect: false,
+                                mode: 'index'
+                            },
+                            plugins: {
+                                legend: {
+                                    labels: { color: '#eaecef', font: { size: 11 } }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => isBalance
+                                            ? `Balance RMB: ${ctx.parsed.y.toFixed(2)}`
+                                            : `Spread: ${ctx.parsed.y.toFixed(4)}`
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: {
+                                        color: '#707a8a',
+                                        maxTicksLimit: 15,
+                                        font: { size: 10 }
+                                    },
+                                    grid: { color: '#2b3139' }
+                                },
+                                y: {
+                                    ticks: {
+                                        color: '#707a8a',
+                                        font: { size: 10 },
+                                        callback: (v) => v.toFixed(2)
+                                    },
+                                    grid: { color: '#2b3139' }
+                                }
+                            }
+                        }
+                    });
+                };
+
+                // ── WebSocket ──────────────────────────────────────────
+                const connect = () => {
+                    if (!isAuthenticated.value || activeSocket) return;
+                    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    const wsUrl = `${protocol}//${window.location.host}${MONITOR_BASE}/ws/logs`;
+                    const socket = new WebSocket(wsUrl);
+                    activeSocket = socket;
+
+                    socket.onopen = () => { isConnected.value = true; };
+                    socket.onclose = (event) => {
+                        if (activeSocket === socket) activeSocket = null;
+                        isConnected.value = false;
+                        if (event.code === 1008) {
+                            handleUnauthorized();
+                            return;
+                        }
+                        if (isAuthenticated.value) {
+                            reconnectTimer = setTimeout(connect, 3000);
+                        }
+                    };
+                    socket.onmessage = (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            logs.value.push(data);
+                            if (logs.value.length > 1000) logs.value.shift();
+                            // Track strategy categories dynamically
+                            const cat = data.category;
+                            if (cat && !(cat in BUILTIN_CATEGORIES) && !strategyCategories.has(cat)) {
+                                strategyCategories.add(cat);
+                            }
+                            if (activeView.value.type === 'log') {
+                                nextTick(() => { scrollToBottom(); });
+                            }
+                        } catch (e) {
+                            console.error("Parse error", e);
+                        }
+                    };
+                };
+
+                // ── Lifecycle ──────────────────────────────────────────
+                onMounted(checkAuthStatus);
+
+                onUnmounted(() => {
+                    stopSessionActivity();
+                    destroyChart();
+                });
+
+                return {
+                    authChecking, isAuthenticated, loginPending, loginError, loginForm,
+                    login, logout,
+                    isConnected, logs, logContainer,
+                    activeView, activePair, mobileNavOpen,
+                    activePairMeta, activeSummary, activeNetProfit,
+                    balanceDashboardConfigs, activeBalanceDashboardConfig,
+                    balanceDashboard, balanceDashboardStatus, balanceStatusLabel,
+                    balanceStatusMessage, balanceAccountMetrics, manualDraft,
+                    manualInputsEditing, manualInputsDirty,
+                    manualSaveMessage, manualSaveError,
+                    positionSnapshot, positionStatus, positionGateways,
+                    positionStatusLabel, positionStatusMessage,
+                    logCategories, chartViews,
+                    spreadViews, balanceViews,
+                    pairHistory, pairLatest, pairStats, activeSymbolPair,
+                    setActiveView, setChartCanvas, saveBalanceManualInputs,
+                    markBalanceManualDirty,
+                    filteredLogs, getCategoryClass, getContentClass, getPositionClass,
+                    positionRows, formatBeijingTime, formatBeijingTimestamp,
+                    formatMoney, formatSignedMoney,
+                    clearLogs,
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

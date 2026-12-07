@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  ctp-engine:
+    platform: linux/amd64
+    build: .
+    container_name: ctp_trading_engine
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    tty: true
+    stdin_open: true
+    environment:
+      - PYTHONUNBUFFERED=1

@@ -1,0 +1,17 @@
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:413] - ERROR - [BaseStrategy] 缺少仓位文件 output/FilePositionStrategy/positions.json，已生成全 0 模板；请人工确认后重新启动 engine
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:472] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/positions.json 导入初始仓位到 output/FilePositionStrategy/engine_state.sqlite3
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:699] - INFO - [BaseStrategy] before on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=3 short=0 net=3 long_yd=0 short_yd=0
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:722] - INFO - [BaseStrategy] after on_trade key=IB_PROXY|o1|t1 apply_count=1 symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1 long=4 short=0 net=4 long_yd=0 short_yd=0 delta_long=1 delta_short=0 delta_net=1
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:674] - DEBUG - [BaseStrategy] committed trade and positions strategy=FilePositionStrategy event_id=ib:t1 symbol=AAPL trade_cursor=0
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:404] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/engine_state.sqlite3 加载策略仓位
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:404] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/engine_state.sqlite3 加载策略仓位
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:404] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/engine_state.sqlite3 加载策略仓位
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:404] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/engine_state.sqlite3 加载策略仓位
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:513] - INFO - [BaseStrategy] 仓位已保存到 output/FilePositionStrategy/positions.json
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:472] - INFO - [BaseStrategy] 已从 output/FilePositionStrategy/positions.json 导入初始仓位到 output/FilePositionStrategy/engine_state.sqlite3
+2026-08-18 12:21:02 - FilePositionStrategy - [base_strategy.py:741] - DEBUG - [BaseStrategy] 忽略外部持仓推送: symbol=AAPL direction=Direction.BUY volume=10 gateway=IB_PROXY

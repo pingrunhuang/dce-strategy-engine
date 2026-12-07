@@ -1,0 +1,9 @@
+{
+  "gateways": [
+    "CTP",
+    "IB_PROXY"
+  ],
+  "usd_cnh": 7.2,
+  "interval_seconds": 60,
+  "response_timeout_seconds": 5
+}

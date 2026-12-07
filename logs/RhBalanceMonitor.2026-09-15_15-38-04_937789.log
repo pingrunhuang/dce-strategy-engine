@@ -1,0 +1,2 @@
+2026-09-15 15:38:05 - RhBalanceMonitor - [BalanceMonitor.py:82] - INFO - [RhBalanceMonitor] Initialized gateways=['RH_CN', 'RH_GLOBAL'], interval_seconds=3600.0, response_timeout_seconds=0.01
+2026-09-15 15:38:05 - RhBalanceMonitor - [BalanceMonitor.py:258] - INFO - [RhBalanceMonitor] Balance snapshot updated: sample_id=20260629-143000

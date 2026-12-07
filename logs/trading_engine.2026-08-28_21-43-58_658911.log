@@ -1,0 +1,2 @@
+2026-08-28 21:43:58 - trading_engine - [engine.py:475] - DEBUG - [Engine] send_order request strategy_id=SilverStrategy symbol=ag2612 price=8000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=RH_CN
+2026-08-28 21:43:58 - trading_engine - [engine.py:542] - INFO - [Engine] send_order accepted strategy_id=SilverStrategy gateway=RH_CN symbol=ag2612 gateway_symbol=sil21612 client_order_id=order-1

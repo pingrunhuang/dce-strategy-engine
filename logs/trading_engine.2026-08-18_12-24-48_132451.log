@@ -1,0 +1,8 @@
+2026-08-18 12:24:48 - trading_engine - [engine.py:197] - INFO - [Engine] initialized trade cursor without replaying old history strategy=RecoveryStrategy gateway=IB_PROXY cursor=10
+2026-08-18 12:24:48 - trading_engine - [strategy_manager.py:125] - INFO - [StrategyManager] recovered pending order strategy_id=RecoveryStrategy gateway=IB_PROXY symbol=AAPL order_id=order-1 status=PARTTRADED traded=2/5
+2026-08-18 12:24:48 - trading_engine - [engine.py:214] - INFO - [Engine] recovery completed strategy=RecoveryStrategy gateway=IB_PROXY trades=0 pending_orders=1 cursor=10
+2026-08-18 12:24:48 - trading_engine - [strategy_manager.py:125] - INFO - [StrategyManager] recovered pending order strategy_id=RecoveryStrategy gateway=IB_PROXY symbol=AAPL order_id=order-1 status=PARTTRADED traded=2/5
+2026-08-18 12:24:48 - trading_engine - [engine.py:214] - INFO - [Engine] recovery completed strategy=RecoveryStrategy gateway=IB_PROXY trades=1 pending_orders=1 cursor=11
+2026-08-18 12:24:48 - trading_engine - [strategy_manager.py:138] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|exec-0 count=1 active_strategies=['RecoveryStrategy'] event_id=trade:ib:0 strategy_id=RecoveryStrategy symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=2
+2026-08-18 12:24:48 - trading_engine - [strategy_manager.py:155] - ERROR - [StrategyManager] reject live trade without durable cursor gateway=IB_PROXY strategy_id=RecoveryStrategy event_id=trade:ib:0
+2026-08-18 12:24:48 - trading_engine - [engine.py:64] - ERROR - [Engine] FATAL gateway reconnect exhausted: gateway=IB_PROXY reason=live trade missing durable cursor event_id=trade:ib:0

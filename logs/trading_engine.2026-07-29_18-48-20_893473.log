@@ -1,0 +1,33 @@
+2026-07-29 18:48:21 - trading_engine - [engine.py:64] - ERROR - [Engine] FATAL gateway reconnect exhausted: gateway=MOCK_GW reason=reconnect exhausted
+2026-07-29 18:48:21 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-07-29 18:48:21 - trading_engine - [strategy_manager.py:20] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-07-29 18:48:21 - trading_engine - [engine.py:122] - INFO - 事件循环已启动
+2026-07-29 18:48:21 - trading_engine - [engine.py:131] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-07-29 18:48:22 - trading_engine - [engine.py:223] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-07-29 18:48:22 - trading_engine - [engine.py:233] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-07-29 18:48:22 - trading_engine - [engine.py:136] - INFO - [Engine] 所有活跃接口资金同步完成，开始读取人工维护仓位并激活策略
+2026-07-29 18:48:22 - trading_engine - [engine.py:164] - INFO - [Engine] 所有策略已完成初始化并启动
+2026-07-29 18:48:23 - trading_engine - [engine.py:168] - INFO - 正在停止交易引擎...
+2026-07-29 18:48:23 - trading_engine - [engine.py:173] - INFO - 引擎已停止
+2026-07-29 18:48:23 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-07-29 18:48:23 - trading_engine - [strategy_manager.py:20] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-07-29 18:48:23 - trading_engine - [engine.py:122] - INFO - 事件循环已启动
+2026-07-29 18:48:23 - trading_engine - [engine.py:131] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-07-29 18:48:24 - trading_engine - [engine.py:223] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-07-29 18:48:24 - trading_engine - [engine.py:233] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-07-29 18:48:24 - trading_engine - [engine.py:136] - INFO - [Engine] 所有活跃接口资金同步完成，开始读取人工维护仓位并激活策略
+2026-07-29 18:48:24 - trading_engine - [engine.py:152] - ERROR - [Engine] 策略仓位文件缺失，已生成模板并中止启动: output/MockStrategy/positions.json
+2026-07-29 18:48:24 - trading_engine - [engine.py:296] - INFO - [Engine] send_order 原始参数: symbol=test_sym, price=100.3, volume=1 (type: int), direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-07-29 18:48:24 - trading_engine - [engine.py:296] - INFO - [Engine] send_order 原始参数: symbol=test_sym, price=100, volume=1 (type: int), direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-07-29 18:48:24 - trading_engine - [engine.py:318] - ERROR - [Engine] send_order 错误: gateway 未连接，拒绝发单: symbol=test_sym, gateway_name=MOCK_GW
+2026-07-29 18:48:24 - trading_engine - [engine.py:296] - INFO - [Engine] send_order 原始参数: symbol=test_sym, price=100.5, volume=1 (type: int), direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-07-29 18:48:24 - trading_engine - [engine.py:304] - ERROR - [Engine] send_order 错误: price 不是 tick_size 的整数倍: symbol=test_sym, price=100.5, tick_size=10, volume=1, direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:123] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:265] - INFO - CTP 接口已通过 ENABLE_CTP 禁用
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:285] - INFO - IB Proxy 接口已通过 ENABLE_IB_PROXY 禁用
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:304] - INFO - TAP 接口已通过 ENABLE_TAP 禁用
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:308] - ERROR - 没有可用的 Gateway，引擎退出
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:123] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:256] - INFO - 正在初始化 CTP Proxy 接口...
+2026-07-29 18:48:24 - trading_engine - [run_engine.py:259] - ERROR - 无法连接到 CTP ZMQ Proxy，请检查 Proxy 是否启动
+2026-07-29 18:48:30 - trading_engine - [strategy_manager.py:104] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|1|1 count=1 active_strategies=['AuStrategy'] symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1

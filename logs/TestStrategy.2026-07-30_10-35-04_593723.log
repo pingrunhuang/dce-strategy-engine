@@ -1,0 +1,4 @@
+2026-07-30 10:35:05 - TestStrategy - [base_strategy.py:630] - INFO - 配置已成功创建 JSON: output/TestStrategy/data.json
+2026-07-30 10:35:05 - TestStrategy - [base_strategy.py:613] - ERROR - save_config 只接受 pd.Series 类型，当前类型: <class 'dict'>
+2026-07-30 10:35:05 - TestStrategy - [base_strategy.py:630] - INFO - 配置已成功创建 JSON: output/TestStrategy/test_config.json
+2026-07-30 10:35:05 - TestStrategy - [base_strategy.py:532] - ERROR - [BaseStrategy] symbol=UNKNOWN 未在当前策略的 symbols 配置中绑定 gateway

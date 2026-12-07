@@ -1,0 +1,16 @@
+FROM python:3.10-slim
+
+# 设置环境变量
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /workspace
+
+# 安装基础 Web 依赖和常用工具
+RUN pip install --no-cache-dir fastapi uvicorn python-dotenv
+
+# 暴露端口
+EXPOSE 8000
+
+# 默认启动命令
+CMD ["uvicorn", "src.app.web_server:app", "--host", "0.0.0.0", "--port", "8000"]

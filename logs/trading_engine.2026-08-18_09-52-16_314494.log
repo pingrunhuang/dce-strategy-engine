@@ -1,0 +1,1 @@
+2026-08-18 09:52:16 - trading_engine - [engine.py:281] - INFO - [Engine] persisted trade recovery complete gateway=IB_PROXY strategy_id=RecoveryStrategy applied=1 already_applied=1

@@ -1,0 +1,75 @@
+2026-08-26 22:34:20 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=NickelStrategy symbol=NI3M-LME price=15000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=ATP
+2026-08-26 22:34:20 - trading_engine - [engine.py:480] - INFO - [Engine] send_order accepted strategy_id=NickelStrategy gateway=ATP symbol=NI3M-LME gateway_symbol=NI3M-LME client_order_id=order-1
+2026-08-26 22:34:20 - trading_engine - [engine.py:64] - ERROR - [Engine] FATAL gateway reconnect exhausted: gateway=MOCK_GW reason=reconnect exhausted
+2026-08-26 22:34:20 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-08-26 22:34:20 - trading_engine - [strategy_manager.py:32] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-08-26 22:34:20 - trading_engine - [engine.py:122] - INFO - 事件循环已启动
+2026-08-26 22:34:20 - trading_engine - [engine.py:131] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-08-26 22:34:21 - trading_engine - [engine.py:339] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-08-26 22:34:21 - trading_engine - [engine.py:349] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-08-26 22:34:21 - trading_engine - [engine.py:136] - INFO - [Engine] 所有活跃接口资金同步完成，开始加载仓位、恢复成交和未完成订单
+2026-08-26 22:34:21 - trading_engine - [engine.py:208] - INFO - [Engine] reset trade cursor baseline from authoritative positions.json strategy=MockStrategy gateway=MOCK_GW previous_cursor=None cursor=1
+2026-08-26 22:34:21 - trading_engine - [engine.py:231] - INFO - [Engine] recovery completed strategy=MockStrategy gateway=MOCK_GW trades=0 pending_orders=0 cursor=1
+2026-08-26 22:34:21 - trading_engine - [engine.py:174] - INFO - [Engine] 所有策略已完成初始化并启动
+2026-08-26 22:34:22 - trading_engine - [engine.py:250] - INFO - 正在停止交易引擎...
+2026-08-26 22:34:22 - trading_engine - [engine.py:265] - INFO - 引擎已停止
+2026-08-26 22:34:22 - trading_engine - [engine.py:112] - INFO - 正在启动交易引擎...
+2026-08-26 22:34:22 - trading_engine - [strategy_manager.py:32] - INFO - [StrategyManager] loaded base_strategy module path: /Users/frank/code/multi-market-trading-engine/src/strategies/base_strategy.py
+2026-08-26 22:34:22 - trading_engine - [engine.py:122] - INFO - 事件循环已启动
+2026-08-26 22:34:22 - trading_engine - [engine.py:131] - INFO - [Engine] 正在发起接口 MOCK_GW 的初始资金同步查询...
+2026-08-26 22:34:23 - trading_engine - [engine.py:339] - INFO - [Engine] 接口 MOCK_GW 资金同步完成
+2026-08-26 22:34:23 - trading_engine - [engine.py:349] - INFO - [Engine] 所有活跃接口资金同步完成，跳过初始持仓查询
+2026-08-26 22:34:23 - trading_engine - [engine.py:136] - INFO - [Engine] 所有活跃接口资金同步完成，开始加载仓位、恢复成交和未完成订单
+2026-08-26 22:34:23 - trading_engine - [engine.py:162] - ERROR - [Engine] 策略仓位文件缺失，已生成模板并中止启动: output/MockStrategy/positions.json
+2026-08-26 22:34:23 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100.3 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-26 22:34:23 - trading_engine - [engine.py:480] - INFO - [Engine] send_order accepted strategy_id= gateway=MOCK_GW symbol=test_sym gateway_symbol=test_sym client_order_id=order-1
+2026-08-26 22:34:23 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-26 22:34:23 - trading_engine - [engine.py:466] - ERROR - [Engine] send_order 错误: gateway 未连接，拒绝发单: symbol=test_sym, gateway_name=MOCK_GW
+2026-08-26 22:34:23 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=<empty> symbol=test_sym price=100.5 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=MOCK_GW
+2026-08-26 22:34:23 - trading_engine - [engine.py:433] - ERROR - [Engine] send_order 错误: price 不是 tick_size 的整数倍: symbol=test_sym, price=100.5, tick_size=10, volume=1, direction=Direction.BUY, offset=Offset.OPEN, gateway_name=MOCK_GW
+2026-08-26 22:34:23 - trading_engine - [engine.py:208] - INFO - [Engine] reset trade cursor baseline from authoritative positions.json strategy=RecoveryStrategy gateway=IB_PROXY previous_cursor=5 cursor=10
+2026-08-26 22:34:23 - trading_engine - [strategy_manager.py:142] - INFO - [StrategyManager] recovered pending order strategy_id=RecoveryStrategy gateway=IB_PROXY symbol=AAPL order_id=order-1 status=PARTTRADED traded=2/5
+2026-08-26 22:34:23 - trading_engine - [engine.py:231] - INFO - [Engine] recovery completed strategy=RecoveryStrategy gateway=IB_PROXY trades=0 pending_orders=1 cursor=10
+2026-08-26 22:34:23 - trading_engine - [strategy_manager.py:142] - INFO - [StrategyManager] recovered pending order strategy_id=RecoveryStrategy gateway=IB_PROXY symbol=AAPL order_id=order-1 status=PARTTRADED traded=2/5
+2026-08-26 22:34:23 - trading_engine - [engine.py:231] - INFO - [Engine] recovery completed strategy=RecoveryStrategy gateway=IB_PROXY trades=1 pending_orders=1 cursor=11
+2026-08-26 22:34:23 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|exec-0 count=1 active_strategies=['RecoveryStrategy'] event_id=trade:ib:0 strategy_id=RecoveryStrategy symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=2
+2026-08-26 22:34:23 - trading_engine - [strategy_manager.py:184] - ERROR - [StrategyManager] reject live trade without durable cursor gateway=IB_PROXY strategy_id=RecoveryStrategy event_id=trade:ib:0
+2026-08-26 22:34:23 - trading_engine - [engine.py:64] - ERROR - [Engine] FATAL gateway reconnect exhausted: gateway=IB_PROXY reason=live trade missing durable cursor event_id=trade:ib:0
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:114] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:350] - INFO - ATP Proxy 接口已通过 ENABLE_ATP 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:363] - INFO - CTP 接口已通过 ENABLE_CTP 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:384] - INFO - RH_CN 接口已通过 ENABLE_RH_CN 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:384] - INFO - RH_GLOBAL 接口已通过 ENABLE_RH_GLOBAL 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:397] - INFO - IB Proxy 接口已通过 ENABLE_IB_PROXY 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:413] - INFO - TAP 接口已通过 ENABLE_TAP 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:417] - ERROR - 没有可用的 Gateway，引擎退出
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:114] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:354] - INFO - 正在初始化 CTP Proxy 接口...
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:357] - ERROR - 无法连接到 CTP ZMQ Proxy，请检查 Proxy 是否启动
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:114] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:340] - INFO - 正在初始化 ATP Proxy 接口...
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:343] - ERROR - 无法连接到 ATP Proxy，请检查 atp-proxy 是否已就绪
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:114] - INFO - 加载策略配置: /Users/frank/code/multi-market-trading-engine/configs/test/config.ini
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:350] - INFO - ATP Proxy 接口已通过 ENABLE_ATP 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:363] - INFO - CTP 接口已通过 ENABLE_CTP 禁用
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:370] - INFO - 正在初始化 RH_CN Proxy 接口...
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:382] - INFO - RH_CN Proxy 接口连接成功
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:370] - INFO - 正在初始化 RH_GLOBAL Proxy 接口...
+2026-08-26 22:34:23 - trading_engine - [run_engine.py:377] - ERROR - 无法连接到 RH_GLOBAL ZMQ Proxy，请检查对应 rh-proxy 是否启动
+2026-08-26 22:34:29 - trading_engine - [engine.py:422] - DEBUG - [Engine] send_order request strategy_id=SilverStrategy symbol=ag2612 price=8000 volume=1 volume_type=int direction=Direction.BUY offset=Offset.OPEN gateway=RH_CN
+2026-08-26 22:34:29 - trading_engine - [engine.py:480] - INFO - [Engine] send_order accepted strategy_id=SilverStrategy gateway=RH_CN symbol=ag2612 gateway_symbol=sil21612 client_order_id=order-1
+2026-08-26 22:34:29 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=RH_CN|order-1|trade-1 count=1 active_strategies=['SilverStrategy'] event_id=rh:event-1 strategy_id=SilverStrategy symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=2
+2026-08-26 22:34:29 - trading_engine - [run_engine.py:114] - INFO - 加载策略配置: /private/var/folders/lq/hyb5j0v16rv51yltf2vyhzw80000gn/T/pytest-of-frank/pytest-33/test_startup_disabled_gateway_0/config.ini
+2026-08-26 22:34:29 - trading_engine - [run_engine.py:335] - ERROR - symbols config invalid: strategy=SilverStrategy symbol=ag2612 field=td.gateway gateway=RH_CN native_symbol=sil21612 is disabled by ENABLE_RH_CN
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:124] - DEBUG - [StrategyManager] route ORDER strategy_id=AuStrategy gateway=IB_PROXY symbol=FUT:GC:202608:COMEX:100:GC order_id=1 client_order_id= broker_order_id=
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|1|1 count=1 active_strategies=['AuStrategy'] event_id= strategy_id=AuStrategy symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:124] - DEBUG - [StrategyManager] route ORDER strategy_id=SilverStrategy gateway=RH_CN symbol=ag2612 order_id=order-1 client_order_id= broker_order_id=
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=RH_CN|order-1|trade-1 count=1 active_strategies=['SilverStrategy'] event_id= strategy_id=SilverStrategy symbol=ag2612 direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:124] - DEBUG - [StrategyManager] route ORDER strategy_id=StrategyA gateway=IB_PROXY symbol=AAPL order_id=order-1 client_order_id= broker_order_id=
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=1 active_strategies=['StrategyA'] event_id=ib:event-1 strategy_id=StrategyA symbol=AAPL direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:219] - WARNING - [StrategyManager] unroutable TRADE: unknown strategy_id=MissingStrategy symbol=FUT:GC:202608:COMEX:100:GC gateway=IB_PROXY
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:296] - DEBUG - [StrategyManager] persisted unroutable TRADE reason=unknown_strategy_id path=/private/var/folders/lq/hyb5j0v16rv51yltf2vyhzw80000gn/T/pytest-of-frank/pytest-33/test_unknown_or_missing_trade_0/unroutable.jsonl
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=1 active_strategies=[] event_id=ib:event-1 strategy_id=MissingStrategy symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:208] - ERROR - [StrategyManager] unroutable TRADE: missing strategy_id symbol=FUT:GC:202608:COMEX:100:GC gateway=IB_PROXY
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:296] - DEBUG - [StrategyManager] persisted unroutable TRADE reason=missing_strategy_id path=/private/var/folders/lq/hyb5j0v16rv51yltf2vyhzw80000gn/T/pytest-of-frank/pytest-33/test_unknown_or_missing_trade_0/unroutable.jsonl
+2026-08-26 22:34:30 - trading_engine - [strategy_manager.py:167] - INFO - [StrategyManager] dispatch TRADE key=IB_PROXY|order-1|trade-1 count=2 active_strategies=[] event_id=ib:event-1 strategy_id= symbol=FUT:GC:202608:COMEX:100:GC direction=Direction.BUY offset=Offset.OPEN volume=1

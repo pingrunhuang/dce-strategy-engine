@@ -1,0 +1,28 @@
+{
+  "pairs": [
+    {
+      "name": "ATP-GC-09-10",
+      "symbols": {
+        "leg1": {
+          "symbol": "NI3M-LME",
+          "gateway": "ATP",
+          "label": "NI3M-LME"
+        },
+        "leg2": {
+          "symbol": "NI3M-LME",
+          "gateway": "ATP",
+          "label": "NI3M-LME"
+        },
+        "fx": {
+          "symbol": "CASH.USD.CNH.IDEALPRO",
+          "gateway": "ATP",
+          "label": "FX"
+        }
+      },
+      "ratio": 1
+    }
+  ],
+  "interval_ms": 60000,
+  "max_points": 1000,
+  "stale_threshold_ms": 120000
+}

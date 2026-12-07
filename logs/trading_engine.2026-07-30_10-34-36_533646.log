@@ -1,0 +1,4 @@
+2026-07-30 10:34:36 - trading_engine - [atp_proxy.py:123] - INFO - [ATP] Connecting to ATP Proxy PUB=127.0.0.1:5585 REP=127.0.0.1:5586
+2026-07-30 10:34:36 - trading_engine - [atp_proxy.py:259] - INFO - [ATP] ATP market-data subscription: {'symbols': ['NI3M-LME'], 'newly_active': [], 'active_symbols': ['NI3M-LME']}
+2026-07-30 10:34:37 - trading_engine - [atp_proxy.py:167] - INFO - [ATP] ATP Proxy connected; symbols=['NI3M-LME']
+2026-07-30 10:34:37 - trading_engine - [atp_proxy.py:693] - INFO - [ATP] ATP Proxy connection closed
