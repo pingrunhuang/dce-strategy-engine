@@ -401,9 +401,9 @@ def test_ctp_close_fill_takes_remainder_from_today_after_yesterday():
     assert strategy.yesterday_pos_long(symbol) == 0
 
 
-def test_rh_cn_close_fill_still_consumes_today_first():
-    strategy = make_strategy({"RH_CN": ["sc2610"]})
-    symbol = "sc2610"
+def test_rh_cn_close_fill_consumes_yesterday_before_today():
+    strategy = make_strategy({"RH_CN": ["i2705"]})
+    symbol = "i2705"
     strategy.long_positions[symbol] = PositionData(
         symbol=symbol,
         direction=Direction.BUY,
@@ -414,7 +414,7 @@ def test_rh_cn_close_fill_still_consumes_today_first():
     strategy.on_trade(
         TradeData(
             symbol=symbol,
-            exchange="INE",
+            exchange="DCE",
             trade_id="",
             order_id="",
             direction=Direction.SELL,
@@ -427,7 +427,37 @@ def test_rh_cn_close_fill_still_consumes_today_first():
     )
 
     assert strategy.pos_long(symbol) == 3
-    assert strategy.yesterday_pos_long(symbol) == 3
+    assert strategy.yesterday_pos_long(symbol) == 1
+
+
+def test_rh_cn_closeyesterday_fill_uses_today_when_yesterday_is_zero():
+    """RH proxy maps exchange Close flag 1 to CLOSEYESTERDAY."""
+    strategy = make_strategy({"RH_CN": ["i2705"]})
+    symbol = "i2705"
+    strategy.long_positions[symbol] = PositionData(
+        symbol=symbol,
+        direction=Direction.BUY,
+        volume=1,
+        yesterday_volume=0,
+        gateway_name="RH_CN",
+    )
+    strategy.on_trade(
+        TradeData(
+            symbol=symbol,
+            exchange="DCE",
+            trade_id="",
+            order_id="",
+            direction=Direction.SELL,
+            offset=Offset.CLOSEYESTERDAY,
+            price=642,
+            volume=1,
+            trade_time="11:12:15",
+            gateway_name="RH_CN",
+        )
+    )
+
+    assert strategy.pos_long(symbol) == 0
+    assert strategy.yesterday_pos_long(symbol) == 0
 
 
 def test_ctp_trading_day_change_rolls_today_into_yesterday(tmp_path, monkeypatch):
@@ -453,7 +483,7 @@ def test_ctp_trading_day_change_rolls_today_into_yesterday(tmp_path, monkeypatch
     strategy.roll_to_trading_day("20260630")
 
     assert strategy.yesterday_pos_long("i2701") == 5
-    assert strategy.yesterday_pos_long("sc2610") == 1
+    assert strategy.yesterday_pos_long("sc2610") == 4
     saved = json.loads(
         (tmp_path / "output" / "FilePositionStrategy" / "positions.json").read_text(
             encoding="utf-8"

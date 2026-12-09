@@ -389,7 +389,10 @@ class CtpGateway(GatewayCapabilityMixin):
                 self.engine.put_position(position)
         elif event == "status":
             trading_day = data.get("trading_day") or data.get("TradingDay")
-            if trading_day and self.gateway_name == GatewayName.CTP.value:
+            if trading_day and self.gateway_name in {
+                GatewayName.CTP.value,
+                GatewayName.RH_CN.value,
+            }:
                 note = getattr(self.engine, "note_trading_day", None)
                 if callable(note):
                     note(str(trading_day))

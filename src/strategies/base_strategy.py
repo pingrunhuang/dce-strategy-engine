@@ -233,14 +233,21 @@ class BaseStrategy(ABC):
         now = datetime.now()
         return 15 <= now.hour < 18
 
-    def _symbol_td_is_ctp(self, symbol: str) -> bool:
-        return str(self.get_gateway(symbol) or "").strip().upper() == GatewayName.CTP.value
+    def _is_domestic_dce_gateway(self, gateway_name: str) -> bool:
+        """CTP and RH_CN are both domestic DCE trading paths."""
+        return str(gateway_name or "").strip().upper() in {
+            GatewayName.CTP.value,
+            GatewayName.RH_CN.value,
+        }
 
-    def _trade_is_ctp(self, trade: TradeData) -> bool:
+    def _symbol_td_is_domestic_dce(self, symbol: str) -> bool:
+        return self._is_domestic_dce_gateway(self.get_gateway(symbol))
+
+    def _trade_is_domestic_dce(self, trade: TradeData) -> bool:
         gateway_name = str(trade.gateway_name or "").strip().upper()
         if not gateway_name:
             gateway_name = str(self.get_gateway(trade.symbol) or "").strip().upper()
-        return gateway_name == GatewayName.CTP.value
+        return self._is_domestic_dce_gateway(gateway_name)
 
     def _current_trading_day(self) -> str:
         engine_day = getattr(self.engine, "exchange_trading_day", None)
@@ -248,14 +255,14 @@ class BaseStrategy(ABC):
             return normalize_trading_day(engine_day)
         return current_trading_day(override=os.getenv("DCE_TRADING_DAY"))
 
-    def _roll_ctp_today_into_yesterday(self) -> None:
+    def _roll_domestic_today_into_yesterday(self) -> None:
         for positions in (self.long_positions, self.short_positions):
             for symbol, position in positions.items():
-                if self._symbol_td_is_ctp(symbol):
+                if self._symbol_td_is_domestic_dce(symbol):
                     position.yesterday_volume = int(position.volume)
 
-    def _apply_ctp_trading_day(self, trading_day: str) -> bool:
-        """Roll CTP today lots into yesterday when the trading day moves forward.
+    def _apply_domestic_trading_day(self, trading_day: str) -> bool:
+        """Roll domestic (CTP/RH_CN) today lots into yesterday when the trading day moves forward.
 
         A missing stored trading day is treated like the DCE engine: the book
         rolls once, then records the current day so a restart does not roll again.
@@ -270,18 +277,18 @@ class BaseStrategy(ABC):
                 f"strategy={self.strategy_name} from={stored} to={new_day}"
             )
             return False
-        self._roll_ctp_today_into_yesterday()
+        self._roll_domestic_today_into_yesterday()
         self._book_trading_day = new_day
         self._positions_saved = False
         self.logger.info(
-            f"[BaseStrategy] rolled CTP today positions into yesterday "
+            f"[BaseStrategy] rolled domestic today positions into yesterday "
             f"strategy={self.strategy_name} trading_day={new_day} "
             f"previous_trading_day={stored or '<missing>'}"
         )
         return True
 
     def roll_to_trading_day(self, trading_day: str) -> None:
-        if self._apply_ctp_trading_day(trading_day):
+        if self._apply_domestic_trading_day(trading_day):
             self.save_positions()
 
     def _net_position_values(self, symbol: str) -> Tuple[int, int, str]:
@@ -474,7 +481,7 @@ class BaseStrategy(ABC):
                 ) from exc
         else:
             self._book_trading_day = ""
-        rolled = self._apply_ctp_trading_day(self._current_trading_day())
+        rolled = self._apply_domestic_trading_day(self._current_trading_day())
         if rolled:
             self.save_positions()
         self.logger.info(
@@ -484,7 +491,7 @@ class BaseStrategy(ABC):
 
     def save_positions(self) -> None:
         """Export dual-side or net positions according to each venue model."""
-        rolled = self._apply_ctp_trading_day(self._current_trading_day())
+        rolled = self._apply_domestic_trading_day(self._current_trading_day())
         if self._positions_saved and not rolled:
             return
 
@@ -493,13 +500,13 @@ class BaseStrategy(ABC):
             for symbol, position in self.long_positions.items():
                 if (
                     self._uses_today_yesterday_positions(symbol)
-                    and not self._symbol_td_is_ctp(symbol)
+                    and not self._symbol_td_is_domestic_dce(symbol)
                 ):
                     position.yesterday_volume = int(position.volume)
             for symbol, position in self.short_positions.items():
                 if (
                     self._uses_today_yesterday_positions(symbol)
-                    and not self._symbol_td_is_ctp(symbol)
+                    and not self._symbol_td_is_domestic_dce(symbol)
                 ):
                     position.yesterday_volume = int(position.volume)
 
@@ -708,9 +715,9 @@ class BaseStrategy(ABC):
         )
 
         trade_day = str(getattr(trade, "trading_day", "") or "").strip()
-        if trade_day and self._trade_is_ctp(trade):
+        if trade_day and self._trade_is_domestic_dce(trade):
             try:
-                self._apply_ctp_trading_day(trade_day)
+                self._apply_domestic_trading_day(trade_day)
             except TradingDayError:
                 self.logger.error(
                     f"[BaseStrategy] ignoring invalid trade trading day: {trade_day!r}"
@@ -796,7 +803,15 @@ class BaseStrategy(ABC):
                 f"offset={trade.offset.value} close={volume} available={available}"
             )
 
-        if trade.offset == Offset.CLOSEYESTERDAY:
+        domestic_dce = self._trade_is_domestic_dce(trade)
+        # RH_CN reports the exchange Close flag (1) as CLOSEYESTERDAY.
+        # DCE closes are CLOSE and consume yesterday first, then today.
+        domestic_close = domestic_dce and trade.offset in {
+            Offset.CLOSE,
+            Offset.CLOSEYESTERDAY,
+        }
+
+        if trade.offset == Offset.CLOSEYESTERDAY and not domestic_close:
             if position.yesterday_volume < volume:
                 raise ValueError(
                     f"close yesterday exceeds {side} yesterday position: "
@@ -811,10 +826,10 @@ class BaseStrategy(ABC):
                     f"close today exceeds {side} today position: "
                     f"symbol={trade.symbol} close={volume} available={today_volume}"
                 )
-        elif trade.offset != Offset.CLOSE:
+        elif trade.offset != Offset.CLOSE and not domestic_close:
             raise ValueError(f"unsupported trade offset: {trade.offset!r}")
 
-        if trade.offset == Offset.CLOSE and self._trade_is_ctp(trade):
+        if domestic_close:
             # DCE CLOSE consumes yesterday first, then today.
             yd_closed = min(volume, position.yesterday_volume)
             position.yesterday_volume -= yd_closed
