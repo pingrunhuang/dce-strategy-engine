@@ -1,0 +1,208 @@
+[ArbStrategyAg_RH_ctp]
+symbols =
+    {
+      "COMEX SILZ6 FUT": {
+        "md": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "COMEX SILZ6 FUT"
+        },
+        "td": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "COMEX SILZ6 FUT"
+        }
+      },
+      "COMEX SILH7 FUT": {
+        "md": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "COMEX SILH7 FUT"
+        },
+        "td": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "COMEX SILH7 FUT"
+        }
+      },
+      "IDEALPRO USD.CNH CASH": {
+        "md": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "IDEALPRO USD.CNH CASH"
+        },
+        "td": {
+          "gateway": "RH_GLOBAL",
+          "symbol": "IDEALPRO USD.CNH CASH"
+        }
+      },
+      "ag2612": {
+        "md": {
+          "gateway": "CTP",
+          "symbol": "ag2612"
+        },
+        "td": {
+          "gateway": "RH_CN",
+          "symbol": "ag2612"
+        }
+      },
+      "ag2702": {
+        "md": {
+          "gateway": "CTP",
+          "symbol": "ag2702"
+        },
+        "td": {
+          "gateway": "RH_CN",
+          "symbol": "ag2702"
+        }
+      }
+    }
+
+
+[SpreadMonitor]
+symbols =
+    {
+      "FUT:COIL:202611:IPE:1000:COIL": {
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202611:IPE:1000:COIL"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202611:IPE:1000:COIL"
+        }
+      },
+      "CASH.USD.CNH.IDEALPRO": {
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "CASH.USD.CNH.IDEALPRO"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "CASH.USD.CNH.IDEALPRO"
+        }
+      },
+      "FUT:SI:202612:COMEX:1000:SIL": {
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:SI:202612:COMEX:1000:SIL"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:SI:202612:COMEX:1000:SIL"
+        }
+      },
+      "sc2611": {
+        "md": {
+          "gateway": "CTP",
+          "symbol": "sc2611"
+        },
+        "td": {
+          "gateway": "CTP",
+          "symbol": "sc2611"
+        }
+      },
+      "ag2702": {
+        "md": {
+          "gateway": "CTP",
+          "symbol": "ag2702"
+        },
+        "td": {
+          "gateway": "CTP",
+          "symbol": "ag2702"
+        }
+      }
+    }
+
+[BalanceMonitor]
+
+[PositionMonitor]
+symbols =
+    {
+      "FUT:SI:202609:COMEX:5000:SI": {
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:SI:202609:COMEX:5000:SI"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:SI:202609:COMEX:5000:SI"
+        }
+      }
+    }
+
+[ArbStrategySc]
+symbols =
+    {
+      "FUT:COIL:202611:IPE:1000:COIL": {
+        "tick_size": 0.01,
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202611:IPE:1000:COIL"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202611:IPE:1000:COIL"
+        }
+      },
+      "FUT:COIL:202612:IPE:1000:COIL": {
+        "tick_size": 0.01,
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202612:IPE:1000:COIL"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202612:IPE:1000:COIL"
+        }
+      },
+      "FUT:COIL:202701:IPE:1000:COIL": {
+        "tick_size": 0.01,
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202701:IPE:1000:COIL"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "FUT:COIL:202701:IPE:1000:COIL"
+        }
+      },
+      "CASH.USD.CNH.IDEALPRO": {
+        "md": {
+          "gateway": "IB_PROXY",
+          "symbol": "CASH.USD.CNH.IDEALPRO"
+        },
+        "td": {
+          "gateway": "IB_PROXY",
+          "symbol": "CASH.USD.CNH.IDEALPRO"
+        }
+      },
+      "sc2611": {
+        "tick_size": 0.1,
+        "md": {
+          "gateway": "CTP",
+          "symbol": "sc2611"
+        },
+        "td": {
+          "gateway": "CTP",
+          "symbol": "sc2611"
+        }
+      },
+      "sc2612": {
+        "tick_size": 0.1,
+        "md": {
+          "gateway": "CTP",
+          "symbol": "sc2612"
+        },
+        "td": {
+          "gateway": "CTP",
+          "symbol": "sc2612"
+        }
+      },
+      "sc2701": {
+        "tick_size": 0.1,
+        "md": {
+          "gateway": "CTP",
+          "symbol": "sc2701"
+        },
+        "td": {
+          "gateway": "CTP",
+          "symbol": "sc2701"
+        }
+      }
+    }
