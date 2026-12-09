@@ -388,6 +388,11 @@ class CtpGateway(GatewayCapabilityMixin):
             if position is not None:
                 self.engine.put_position(position)
         elif event == "status":
+            trading_day = data.get("trading_day") or data.get("TradingDay")
+            if trading_day and self.gateway_name == GatewayName.CTP.value:
+                note = getattr(self.engine, "note_trading_day", None)
+                if callable(note):
+                    note(str(trading_day))
             status = str(data.get("status", "")).upper()
             if gateway_trading_halted(self):
                 self.connected = False
@@ -700,6 +705,15 @@ class CtpGateway(GatewayCapabilityMixin):
         if offset is Offset.NONE:
             self.logger.error(
                 f"{self._log_prefix} Order requires an explicit offset"
+            )
+            return ""
+        if (
+            self.gateway_name == GatewayName.CTP.value
+            and offset in {Offset.CLOSETODAY, Offset.CLOSEYESTERDAY}
+        ):
+            self.logger.error(
+                f"{self._log_prefix} DCE orders use CLOSE, never "
+                f"{offset.value}; refusing order symbol={symbol}"
             )
             return ""
         self._require_td_enabled("place_order")

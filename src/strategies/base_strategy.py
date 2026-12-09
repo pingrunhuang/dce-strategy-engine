@@ -27,6 +27,7 @@ from src.errors import (
     PositionFileMissingError,
     TradeEventConflictError,
 )
+from src.trading_day import TradingDayError, current_trading_day, normalize_trading_day
 from src.logger import setup_logger
 from src.strategy_state import StrategyStateStore
 from src.instrument_routes import (
@@ -84,6 +85,7 @@ class BaseStrategy(ABC):
         self.duplicate_trade_event_counts: Dict[str, int] = {}
         self._positions_loaded: bool = False
         self._positions_saved: bool = False
+        self._book_trading_day: str = ""
         self._state_store: Optional[StrategyStateStore] = None
         
         # Initialize strategy-specific logger
@@ -231,6 +233,57 @@ class BaseStrategy(ABC):
         now = datetime.now()
         return 15 <= now.hour < 18
 
+    def _symbol_td_is_ctp(self, symbol: str) -> bool:
+        return str(self.get_gateway(symbol) or "").strip().upper() == GatewayName.CTP.value
+
+    def _trade_is_ctp(self, trade: TradeData) -> bool:
+        gateway_name = str(trade.gateway_name or "").strip().upper()
+        if not gateway_name:
+            gateway_name = str(self.get_gateway(trade.symbol) or "").strip().upper()
+        return gateway_name == GatewayName.CTP.value
+
+    def _current_trading_day(self) -> str:
+        engine_day = getattr(self.engine, "exchange_trading_day", None)
+        if isinstance(engine_day, str) and engine_day.strip():
+            return normalize_trading_day(engine_day)
+        return current_trading_day(override=os.getenv("DCE_TRADING_DAY"))
+
+    def _roll_ctp_today_into_yesterday(self) -> None:
+        for positions in (self.long_positions, self.short_positions):
+            for symbol, position in positions.items():
+                if self._symbol_td_is_ctp(symbol):
+                    position.yesterday_volume = int(position.volume)
+
+    def _apply_ctp_trading_day(self, trading_day: str) -> bool:
+        """Roll CTP today lots into yesterday when the trading day moves forward.
+
+        A missing stored trading day is treated like the DCE engine: the book
+        rolls once, then records the current day so a restart does not roll again.
+        """
+        new_day = normalize_trading_day(trading_day)
+        stored = self._book_trading_day
+        if stored == new_day:
+            return False
+        if stored and new_day < stored:
+            self.logger.error(
+                f"[BaseStrategy] refusing to move trading day backwards "
+                f"strategy={self.strategy_name} from={stored} to={new_day}"
+            )
+            return False
+        self._roll_ctp_today_into_yesterday()
+        self._book_trading_day = new_day
+        self._positions_saved = False
+        self.logger.info(
+            f"[BaseStrategy] rolled CTP today positions into yesterday "
+            f"strategy={self.strategy_name} trading_day={new_day} "
+            f"previous_trading_day={stored or '<missing>'}"
+        )
+        return True
+
+    def roll_to_trading_day(self, trading_day: str) -> None:
+        if self._apply_ctp_trading_day(trading_day):
+            self.save_positions()
+
     def _net_position_values(self, symbol: str) -> Tuple[int, int, str]:
         """Return signed net volume, signed yesterday volume and gateway."""
         long_pos = self.long_positions.get(symbol)
@@ -347,6 +400,7 @@ class BaseStrategy(ABC):
         file_path = self.positions_file_path()
         if not os.path.exists(file_path):
             template = self._position_template()
+            template["trading_day"] = self._current_trading_day()
             self._write_positions_file(template)
             self.logger.error(
                 f"[BaseStrategy] 缺少仓位文件 {file_path}，已生成全 0 模板；"
@@ -367,7 +421,11 @@ class BaseStrategy(ABC):
         self.long_positions.clear()
         self.short_positions.clear()
 
+        stored_trading_day = ""
         for symbol, entry in raw_positions.items():
+            if symbol == "trading_day":
+                stored_trading_day = str(entry or "").strip()
+                continue
             if not isinstance(entry, dict):
                 raise ValueError(f"positions.json entry for {symbol} must be an object")
 
@@ -407,23 +465,48 @@ class BaseStrategy(ABC):
             )
         self._get_state_store()
         self._positions_loaded = True
-        self.logger.info(f"[BaseStrategy] 已从人工维护文件加载启动仓位 file={file_path}")
+        if stored_trading_day:
+            try:
+                self._book_trading_day = normalize_trading_day(stored_trading_day)
+            except TradingDayError as exc:
+                raise ValueError(
+                    f"positions.json trading_day is invalid: {stored_trading_day!r}"
+                ) from exc
+        else:
+            self._book_trading_day = ""
+        rolled = self._apply_ctp_trading_day(self._current_trading_day())
+        if rolled:
+            self.save_positions()
+        self.logger.info(
+            f"[BaseStrategy] 已从人工维护文件加载启动仓位 file={file_path} "
+            f"trading_day={self._book_trading_day or '<missing>'}"
+        )
 
     def save_positions(self) -> None:
         """Export dual-side or net positions according to each venue model."""
-        if self._positions_saved:
+        rolled = self._apply_ctp_trading_day(self._current_trading_day())
+        if self._positions_saved and not rolled:
             return
 
         roll_today_to_yesterday = self._should_roll_today_to_yesterday_on_save()
         if roll_today_to_yesterday:
             for symbol, position in self.long_positions.items():
-                if self._uses_today_yesterday_positions(symbol):
+                if (
+                    self._uses_today_yesterday_positions(symbol)
+                    and not self._symbol_td_is_ctp(symbol)
+                ):
                     position.yesterday_volume = int(position.volume)
             for symbol, position in self.short_positions.items():
-                if self._uses_today_yesterday_positions(symbol):
+                if (
+                    self._uses_today_yesterday_positions(symbol)
+                    and not self._symbol_td_is_ctp(symbol)
+                ):
                     position.yesterday_volume = int(position.volume)
 
+        if not self._book_trading_day:
+            self._book_trading_day = self._current_trading_day()
         data = self._positions_export_data()
+        data["trading_day"] = self._book_trading_day
 
         try:
             self._write_positions_file(data)
@@ -624,6 +707,15 @@ class BaseStrategy(ABC):
             f"short_yd={before_pos['short_yesterday']}"
         )
 
+        trade_day = str(getattr(trade, "trading_day", "") or "").strip()
+        if trade_day and self._trade_is_ctp(trade):
+            try:
+                self._apply_ctp_trading_day(trade_day)
+            except TradingDayError:
+                self.logger.error(
+                    f"[BaseStrategy] ignoring invalid trade trading day: {trade_day!r}"
+                )
+
         if self._uses_dual_side_positions(trade.symbol):
             self._apply_dual_side_trade(trade)
         else:
@@ -722,8 +814,16 @@ class BaseStrategy(ABC):
         elif trade.offset != Offset.CLOSE:
             raise ValueError(f"unsupported trade offset: {trade.offset!r}")
 
-        position.volume -= volume
-        position.yesterday_volume = min(position.yesterday_volume, position.volume)
+        if trade.offset == Offset.CLOSE and self._trade_is_ctp(trade):
+            # DCE CLOSE consumes yesterday first, then today.
+            yd_closed = min(volume, position.yesterday_volume)
+            position.yesterday_volume -= yd_closed
+            position.volume -= volume
+        else:
+            position.volume -= volume
+            position.yesterday_volume = min(
+                position.yesterday_volume, position.volume
+            )
         if position.volume == 0:
             positions.pop(trade.symbol, None)
 

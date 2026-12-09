@@ -42,6 +42,7 @@ def test_only_domestic_rh_instance_uses_today_yesterday_positions():
 
 def test_missing_positions_file_generates_zero_template_and_raises(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260629")
     strategy = make_strategy({"CTP": ["au2608"], "IB_PROXY": ["AAPL"]})
 
     with pytest.raises(PositionFileMissingError):
@@ -51,6 +52,7 @@ def test_missing_positions_file_generates_zero_template_and_raises(tmp_path, mon
         data = json.load(f)
 
     assert data == {
+        "trading_day": "20260629",
         "au2608": {
             "long": {"volume": 0, "yesterday_volume": 0},
             "short": {"volume": 0, "yesterday_volume": 0},
@@ -66,6 +68,7 @@ def test_positions_file_loads_and_saves_with_non_ctp_yesterday_volume_zeroed(
     tmp_path, monkeypatch
 ):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260629")
     strategy = make_strategy({"CTP": ["au2608"], "IB_PROXY": ["AAPL"]})
     output_dir = tmp_path / "output" / "FilePositionStrategy"
     output_dir.mkdir(parents=True)
@@ -73,6 +76,7 @@ def test_positions_file_loads_and_saves_with_non_ctp_yesterday_volume_zeroed(
     positions_path.write_text(
         json.dumps(
             {
+                "trading_day": "20260629",
                 "au2608": {
                     "long": {"volume": 2, "yesterday_volume": 1},
                     "short": {"volume": 0, "yesterday_volume": 0},
@@ -124,12 +128,12 @@ def test_positions_file_loads_and_saves_with_non_ctp_yesterday_volume_zeroed(
     ("hour", "minute", "expected_long_yesterday", "expected_short_yesterday"),
     [
         (14, 59, 1, 0),
-        (15, 0, 3, 0),
-        (17, 59, 3, 0),
+        (15, 0, 1, 0),
+        (17, 59, 1, 0),
         (18, 0, 1, 0),
     ],
 )
-def test_save_positions_rolls_ctp_today_to_yesterday_between_15_and_18(
+def test_save_positions_does_not_roll_ctp_today_to_yesterday_between_15_and_18(
     tmp_path,
     monkeypatch,
     hour,
@@ -140,6 +144,8 @@ def test_save_positions_rolls_ctp_today_to_yesterday_between_15_and_18(
     monkeypatch.chdir(tmp_path)
     freeze_base_strategy_time(monkeypatch, hour, minute)
     strategy = make_strategy({"CTP": ["au2608"], "IB_PROXY": ["AAPL"]})
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260629")
+    strategy._book_trading_day = "20260629"
 
     strategy.long_positions["au2608"] = PositionData(
         symbol="au2608",
@@ -230,9 +236,11 @@ def test_domestic_futures_load_and_save_preserve_dual_side_positions(
     output_dir = tmp_path / "output" / "FilePositionStrategy"
     output_dir.mkdir(parents=True)
     positions_path = output_dir / "positions.json"
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260629")
     positions_path.write_text(
         json.dumps(
             {
+                "trading_day": "20260629",
                 symbol: {
                     "long": {"volume": 2, "yesterday_volume": 1},
                     "short": {"volume": 15, "yesterday_volume": 10},
@@ -342,3 +350,147 @@ def test_on_position_does_not_overwrite_file_loaded_positions(tmp_path, monkeypa
     )
 
     assert strategy.pos_long("AAPL") == 3
+
+
+def _ctp_close_trade(symbol, direction, volume, offset=Offset.CLOSE):
+    return TradeData(
+        symbol=symbol,
+        exchange="DCE",
+        trade_id="",
+        order_id="",
+        direction=direction,
+        offset=offset,
+        price=800,
+        volume=volume,
+        trade_time="12:00:00",
+        gateway_name="CTP",
+    )
+
+
+def test_ctp_close_fill_consumes_yesterday_before_today():
+    strategy = make_strategy({"CTP": ["i2701"]})
+    symbol = "i2701"
+    strategy.long_positions[symbol] = PositionData(
+        symbol=symbol,
+        direction=Direction.BUY,
+        volume=5,
+        yesterday_volume=3,
+        gateway_name="CTP",
+    )
+
+    strategy.on_trade(_ctp_close_trade(symbol, Direction.SELL, 2))
+
+    assert strategy.pos_long(symbol) == 3
+    assert strategy.yesterday_pos_long(symbol) == 1
+
+
+def test_ctp_close_fill_takes_remainder_from_today_after_yesterday():
+    strategy = make_strategy({"CTP": ["i2701"]})
+    symbol = "i2701"
+    strategy.long_positions[symbol] = PositionData(
+        symbol=symbol,
+        direction=Direction.BUY,
+        volume=5,
+        yesterday_volume=3,
+        gateway_name="CTP",
+    )
+
+    strategy.on_trade(_ctp_close_trade(symbol, Direction.SELL, 4))
+
+    assert strategy.pos_long(symbol) == 1
+    assert strategy.yesterday_pos_long(symbol) == 0
+
+
+def test_rh_cn_close_fill_still_consumes_today_first():
+    strategy = make_strategy({"RH_CN": ["sc2610"]})
+    symbol = "sc2610"
+    strategy.long_positions[symbol] = PositionData(
+        symbol=symbol,
+        direction=Direction.BUY,
+        volume=5,
+        yesterday_volume=3,
+        gateway_name="RH_CN",
+    )
+    strategy.on_trade(
+        TradeData(
+            symbol=symbol,
+            exchange="INE",
+            trade_id="",
+            order_id="",
+            direction=Direction.SELL,
+            offset=Offset.CLOSE,
+            price=500,
+            volume=2,
+            trade_time="12:00:00",
+            gateway_name="RH_CN",
+        )
+    )
+
+    assert strategy.pos_long(symbol) == 3
+    assert strategy.yesterday_pos_long(symbol) == 3
+
+
+def test_ctp_trading_day_change_rolls_today_into_yesterday(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260630")
+    strategy = make_strategy({"CTP": ["i2701"], "RH_CN": ["sc2610"]})
+    strategy._book_trading_day = "20260629"
+    strategy.long_positions["i2701"] = PositionData(
+        symbol="i2701",
+        direction=Direction.BUY,
+        volume=5,
+        yesterday_volume=3,
+        gateway_name="CTP",
+    )
+    strategy.long_positions["sc2610"] = PositionData(
+        symbol="sc2610",
+        direction=Direction.BUY,
+        volume=4,
+        yesterday_volume=1,
+        gateway_name="RH_CN",
+    )
+
+    strategy.roll_to_trading_day("20260630")
+
+    assert strategy.yesterday_pos_long("i2701") == 5
+    assert strategy.yesterday_pos_long("sc2610") == 1
+    saved = json.loads(
+        (tmp_path / "output" / "FilePositionStrategy" / "positions.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert saved["trading_day"] == "20260630"
+    assert saved["i2701"]["long"]["yesterday_volume"] == 5
+
+    strategy.roll_to_trading_day("20260630")
+    assert strategy.yesterday_pos_long("i2701") == 5
+
+
+def test_missing_stored_trading_day_rolls_ctp_once_on_load(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DCE_TRADING_DAY", "20260630")
+    strategy = make_strategy({"CTP": ["i2701"]})
+    output_dir = tmp_path / "output" / "FilePositionStrategy"
+    output_dir.mkdir(parents=True)
+    positions_path = output_dir / "positions.json"
+    positions_path.write_text(
+        json.dumps(
+            {
+                "i2701": {
+                    "long": {"volume": 5, "yesterday_volume": 3},
+                    "short": {"volume": 0, "yesterday_volume": 0},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    strategy.load_positions()
+
+    assert strategy.yesterday_pos_long("i2701") == 5
+    saved = json.loads(positions_path.read_text(encoding="utf-8"))
+    assert saved["trading_day"] == "20260630"
+
+    restarted = make_strategy({"CTP": ["i2701"]})
+    restarted.load_positions()
+    assert restarted.yesterday_pos_long("i2701") == 5

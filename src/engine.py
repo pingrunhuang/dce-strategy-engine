@@ -17,6 +17,7 @@ from src.models import (
     OrderQueryStatus,
 )
 from src.strategies.strategy_manager import StrategyManager
+from src.trading_day import TradingDayError, normalize_trading_day
 from src.errors import PositionFileMissingError
 from src.trader_session import abort_gateway_retries
 from src.logger import ENGINE_LOGGER
@@ -58,6 +59,8 @@ class TradingEngine:
         # Terminal trader-session halt. Never cleared by a later TD_READY.
         self.halted: bool = False
         self._halt_lock = Lock()
+        self.trading_day: str = ""
+        self.exchange_trading_day: str | None = None
         self.trade_event_counts: Dict[str, int] = {}
         
         self.logger = ENGINE_LOGGER
@@ -417,6 +420,20 @@ class TradingEngine:
                 self.logger.exception(f"事件处理发生异常: {e}")
 
     # --- 数据推送接口 (由 SPI/Gateway 调用) ---
+    def note_trading_day(self, trading_day: str) -> None:
+        """CTP reported trading day overrides the clock and rolls CTP books."""
+        try:
+            day = normalize_trading_day(trading_day)
+        except TradingDayError:
+            self.logger.error(f"ignoring invalid CTP trading day: {trading_day!r}")
+            return
+        self.exchange_trading_day = day
+        self.trading_day = day
+        for strategy in self.strategy_manager.strategies.values():
+            roll = getattr(strategy, "roll_to_trading_day", None)
+            if callable(roll):
+                roll(day)
+
     def put_tick(self, tick: TickData) -> None:
         self.event_queue.put((EngineEventType.TICK, tick))
 
