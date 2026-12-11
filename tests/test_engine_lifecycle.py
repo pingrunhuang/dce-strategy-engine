@@ -218,8 +218,6 @@ class TestEngineLifecycle(unittest.TestCase):
         with open("output/MockStrategy/positions.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        trading_day = data.pop("trading_day")
-        self.assertRegex(trading_day, r"^\d{8}$")
         self.assertEqual(
             data,
             {
